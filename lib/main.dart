@@ -146,60 +146,86 @@ class BatteryWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 100,
-      height: 200,
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey, width: 3),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      width: 120,
+      height: 240,
       child: Stack(
         children: [
-          // 电池背景
+          // 简约电池外壳
           Container(
+            width: 80,
+            height: 200,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.grey[200],
+              border: Border.all(color: Colors.grey.shade400, width: 2),
+              borderRadius: BorderRadius.circular(16),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.shade300,
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-          ),
-
-          // 电量填充
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: double.infinity,
-              height: (level / 100) * 180, // 留出顶部空间给电池头
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
-                ),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: _getBatteryColors(level),
-                ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Stack(
+                children: [
+                  // 电量填充 - 充满整个电池
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 500),
+                      width: double.infinity,
+                      height: (level / 100) * 200, // 100%时充满整个电池
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: _getBatteryColors(level),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
 
-          // 电池头
+          // 简约电池头
           Positioned(
-            top: -8,
+            top: -6,
             left: 25,
             right: 25,
             child: Container(
-              width: 50,
-              height: 10,
+              width: 30,
+              height: 8,
               decoration: BoxDecoration(
-                color: Colors.grey,
+                color: Colors.grey.shade400,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
           ),
 
-          // 电量指示线
-          ..._createLevelIndicators(),
+          // 电量百分比显示在电池内部（居中）
+          Positioned.fill(
+            child: Center(
+              child: Text(
+                '${level.round()}%',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: level > 50 ? Colors.white : Colors.grey.shade700,
+                  shadows: level > 50 ? [
+                    const Shadow(
+                      blurRadius: 2,
+                      color: Colors.black54,
+                      offset: Offset(1, 1),
+                    ),
+                  ] : null,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -207,32 +233,11 @@ class BatteryWidget extends StatelessWidget {
 
   List<Color> _getBatteryColors(double level) {
     if (level < 20) {
-      return [Colors.red[300]!, Colors.red[600]!];
+      return [Color(0xFFFF6B6B), Color(0xFFFF8E8E)]; // 红色渐变
     } else if (level < 50) {
-      return [Colors.orange[300]!, Colors.orange[600]!];
+      return [Color(0xFFFFA726), Color(0xFFFFCC80)]; // 橙色渐变
     } else {
-      return [Colors.green[300]!, Colors.green[600]!];
+      return [Color(0xFF4CAF50), Color(0xFF81C784)]; // 绿色渐变
     }
-  }
-
-  List<Widget> _createLevelIndicators() {
-    List<Widget> indicators = [];
-    const double indicatorSpacing = 180 / 5; // 5条指示线
-
-    for (int i = 1; i <= 4; i++) {
-      final position = i * indicatorSpacing;
-      indicators.add(
-        Positioned(
-          bottom: position,
-          left: 0,
-          right: 0,
-          child: Container(
-            height: 2,
-            color: Color.fromRGBO(255, 255, 255, 0.3),
-          ),
-        ),
-      );
-    }
-    return indicators;
   }
 }
