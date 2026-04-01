@@ -7,116 +7,232 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Habit Battery',
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const BatteryPage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class BatteryPage extends StatefulWidget {
+  const BatteryPage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<BatteryPage> createState() => _BatteryPageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _BatteryPageState extends State<BatteryPage> {
+  double _batteryLevel = 50.0; // 默认电量50%
+  double _stepValue = 1.0; // 默认增减步长
+  final TextEditingController _stepController = TextEditingController(text: "1.0");
 
-  void _incrementCounter() {
+  void _increaseBattery() {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _batteryLevel = (_batteryLevel + _stepValue).clamp(0.0, 100.0);
+    });
+  }
+
+  void _decreaseBattery() {
+    setState(() {
+      _batteryLevel = (_batteryLevel - _stepValue).clamp(0.0, 100.0);
+    });
+  }
+
+  void _updateStepValue() {
+    final value = double.tryParse(_stepController.text) ?? 1.0;
+    setState(() {
+      _stepValue = value.clamp(0.1, 100.0);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
+        title: const Text('Habit Battery'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
       ),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //s
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            // 电池和电量显示
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // 电池组件
+                BatteryWidget(level: _batteryLevel),
+                const SizedBox(width: 20),
+                // 电量百分比显示
+                Text(
+                  '${_batteryLevel.toStringAsFixed(1)}%',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 40),
+
+            // 步长设置
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0),
+              child: Row(
+                children: [
+                  const Text('每次增减电量:', style: TextStyle(fontSize: 16)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _stepController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        hintText: '输入增减步长',
+                        suffixText: '%',
+                      ),
+                      onChanged: (value) => _updateStepValue(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // 增减按钮
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: _decreaseBattery,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  ),
+                  child: const Text('- 减少电量', style: TextStyle(fontSize: 18)),
+                ),
+                const SizedBox(width: 20),
+                ElevatedButton(
+                  onPressed: _increaseBattery,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  ),
+                  child: const Text('+ 增加电量', style: TextStyle(fontSize: 18)),
+                ),
+              ],
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+class BatteryWidget extends StatelessWidget {
+  final double level;
+
+  const BatteryWidget({super.key, required this.level});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 100,
+      height: 200,
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey, width: 3),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Stack(
+        children: [
+          // 电池背景
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.grey[200],
+            ),
+          ),
+
+          // 电量填充
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: double.infinity,
+              height: (level / 100) * 180, // 留出顶部空间给电池头
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(8),
+                  bottomRight: Radius.circular(8),
+                ),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: _getBatteryColors(level),
+                ),
+              ),
+            ),
+          ),
+
+          // 电池头
+          Positioned(
+            top: -8,
+            left: 25,
+            right: 25,
+            child: Container(
+              width: 50,
+              height: 10,
+              decoration: BoxDecoration(
+                color: Colors.grey,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+
+          // 电量指示线
+          ..._createLevelIndicators(),
+        ],
       ),
     );
+  }
+
+  List<Color> _getBatteryColors(double level) {
+    if (level < 20) {
+      return [Colors.red[300]!, Colors.red[600]!];
+    } else if (level < 50) {
+      return [Colors.orange[300]!, Colors.orange[600]!];
+    } else {
+      return [Colors.green[300]!, Colors.green[600]!];
+    }
+  }
+
+  List<Widget> _createLevelIndicators() {
+    List<Widget> indicators = [];
+    const double indicatorSpacing = 180 / 5; // 5条指示线
+
+    for (int i = 1; i <= 4; i++) {
+      final position = i * indicatorSpacing;
+      indicators.add(
+        Positioned(
+          bottom: position,
+          left: 0,
+          right: 0,
+          child: Container(
+            height: 2,
+            color: Color.fromRGBO(255, 255, 255, 0.3),
+          ),
+        ),
+      );
+    }
+    return indicators;
   }
 }
