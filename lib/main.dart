@@ -41,6 +41,7 @@ class _BatteryPageState extends State<BatteryPage> {
   final TextEditingController _timeController = TextEditingController(text: "60");
   Timer? _chargingTimer;
   DateTime? _chargingStartTime;
+  double _initialBatteryLevel = 0.0; // 记录开始充电时的电量
 
   @override
   void initState() {
@@ -107,15 +108,18 @@ class _BatteryPageState extends State<BatteryPage> {
       isAutoCharging: true,
     ));
     _chargingStartTime = DateTime.now();
+    _initialBatteryLevel = _model.batteryLevel; // 记录开始充电时的电量
+
+    final targetSeconds = TimeUtils.getTargetSeconds(_model.targetTime, _model.timeUnit);
+
+    // 计算每秒充电量（始终从0%到100%的充电速率）
+    final chargePerSecond = 100.0 / targetSeconds;
 
     _chargingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_model.batteryLevel >= 100.0) {
         _stopAutoCharging();
         return;
       }
-
-      final targetSeconds = TimeUtils.getTargetSeconds(_model.targetTime, _model.timeUnit);
-      final chargePerSecond = 100.0 / targetSeconds;
 
       _updateModel(_model.copyWith(
         batteryLevel: (_model.batteryLevel + chargePerSecond).clamp(0.0, 100.0),
@@ -129,6 +133,7 @@ class _BatteryPageState extends State<BatteryPage> {
       isAutoCharging: false,
     ));
     _chargingStartTime = null;
+    _initialBatteryLevel = 0.0;
   }
 
   void _updateTargetTime(String value) {
@@ -147,11 +152,19 @@ class _BatteryPageState extends State<BatteryPage> {
   String _getTimeRemaining() {
     if (!_model.isAutoCharging || _chargingStartTime == null) return '';
 
-    final elapsedSeconds = DateTime.now().difference(_chargingStartTime!).inSeconds;
     final targetSeconds = TimeUtils.getTargetSeconds(_model.targetTime, _model.timeUnit);
-    final remainingSeconds = targetSeconds - elapsedSeconds;
+    final elapsedSeconds = DateTime.now().difference(_chargingStartTime!).inSeconds;
 
-    return TimeUtils.formatTimeRemaining(remainingSeconds.round());
+    // 计算从开始充电到充满所需的总时间
+    final totalTimeNeeded = targetSeconds * ((100.0 - _initialBatteryLevel) / 100.0);
+
+    // 剩余时间 = 总需要时间 - 已过去时间
+    final remainingSeconds = totalTimeNeeded - elapsedSeconds;
+
+    // 确保剩余时间不小于0
+    final clampedSeconds = remainingSeconds < 0 ? 0 : remainingSeconds;
+
+    return TimeUtils.formatTimeRemaining(clampedSeconds.round());
   }
 
   @override
