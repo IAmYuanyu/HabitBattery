@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ColorPickerDialog extends StatefulWidget {
   final Color initialColor;
@@ -47,7 +48,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
               child: Center(
                 child: Text(
                   '主题预览',
-                  style: TextStyle(
+                  style: GoogleFonts.notoSansSc(
                     color: _getContrastColor(_selectedColor),
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -217,7 +218,7 @@ class _ColorPickerState extends State<ColorPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$label: $value'),
+        Text('$label: $value', style: GoogleFonts.notoSansSc(fontSize: 14)),
         Slider(
           value: value.toDouble(),
           min: 0,

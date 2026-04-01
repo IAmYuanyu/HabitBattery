@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/models/color_settings.dart';
 
 class AutoModeWidget extends StatelessWidget {
@@ -32,7 +33,7 @@ class AutoModeWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 32.0),
           child: Row(
             children: [
-              Text('目标时间:', style: TextStyle(fontSize: 16, color: ColorSettings.textColor)),
+              Text('目标时间:', style: GoogleFonts.notoSansSc(fontSize: 16, color: ColorSettings.textColor)),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -65,7 +66,7 @@ class AutoModeWidget extends StatelessWidget {
         if (isAutoCharging)
           Text(
             '剩余时间: $timeRemaining',
-            style: TextStyle(fontSize: 16, color: ColorSettings.textColor),
+            style: GoogleFonts.notoSansSc(fontSize: 16, color: ColorSettings.textColor),
           ),
         const SizedBox(height: 20),
 
@@ -80,7 +81,7 @@ class AutoModeWidget extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               ),
-              child: Text(isAutoCharging ? '休息' : '开始', style: TextStyle(fontSize: 18, color: ColorSettings.textColor)),
+              child: Text(isAutoCharging ? '休息' : '开始', style: GoogleFonts.notoSansSc(fontSize: 18, color: ColorSettings.textColor)),
             ),
           ],
         ),

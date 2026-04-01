@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../models/battery_model.dart';
 
 class FloatingWindowManager {
@@ -271,7 +272,7 @@ class FloatingWindowManager {
           Center(
             child: Text(
               '${level.round()}%',
-              style: TextStyle(
+              style: GoogleFonts.notoSansSc(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: textColor,

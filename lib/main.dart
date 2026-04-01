@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 
 import 'components/battery_widget.dart';
@@ -29,6 +30,7 @@ class MyApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
+        textTheme: GoogleFonts.notoSansScTextTheme(), // 使用思源黑体
       ),
       home: const BatteryPage(),
     );
@@ -274,7 +276,7 @@ class _BatteryPageState extends State<BatteryPage> {
                   children: [
                     Icon(_windowManager.isFloatingWindowOpen ? Icons.visibility_off : Icons.visibility),
                     const SizedBox(width: 8),
-                    Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗', style: TextStyle(color: ColorSettings.textColor)),
+                    Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗', style: GoogleFonts.notoSansSc(color: ColorSettings.textColor)),
                   ],
                 ),
               ),

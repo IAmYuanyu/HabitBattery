@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/models/color_settings.dart';
 
 class ModeToggleWidget extends StatelessWidget {
@@ -28,7 +29,7 @@ class ModeToggleWidget extends StatelessWidget {
                 backgroundColor: isManualMode ? Colors.blue : Colors.grey,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('手动模式'),
+              child: Text('手动模式', style: GoogleFonts.notoSansSc()),
             ),
             const SizedBox(width: 20),
             ElevatedButton(
@@ -37,7 +38,7 @@ class ModeToggleWidget extends StatelessWidget {
                 backgroundColor: !isManualMode ? Colors.blue : Colors.grey,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('自动模式'),
+              child: Text('自动模式', style: GoogleFonts.notoSansSc()),
             ),
           ],
         ),
@@ -49,7 +50,7 @@ class ModeToggleWidget extends StatelessWidget {
             children: [
               Text(
                 '当前电量: ${batteryLevel.toStringAsFixed(1)}%',
-                style: TextStyle(fontSize: 14, color: ColorSettings.textColor),
+                style: GoogleFonts.notoSansSc(fontSize: 14, color: ColorSettings.textColor),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class BatteryWidget extends StatelessWidget {
   final double level;
@@ -53,7 +54,7 @@ class BatteryWidget extends StatelessWidget {
                   Center(
                     child: Text(
                       '${level.round()}%',
-                      style: TextStyle(
+                      style: GoogleFonts.notoSansSc(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: _getContrastTextColor(level),
