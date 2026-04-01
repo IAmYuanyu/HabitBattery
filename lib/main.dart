@@ -7,6 +7,7 @@ import 'components/auto_mode_widget.dart';
 import 'components/mode_toggle_widget.dart';
 import 'models/battery_model.dart';
 import 'utils/time_utils.dart';
+import 'window/floating_window_manager.dart';
 
 void main() {
   runApp(const MyApp());
@@ -42,12 +43,21 @@ class _BatteryPageState extends State<BatteryPage> {
   Timer? _chargingTimer;
   DateTime? _chargingStartTime;
   double _initialBatteryLevel = 0.0; // 记录开始充电时的电量
+  late FloatingWindowManager _windowManager;
 
   @override
   void initState() {
     super.initState();
     _stepController.text = _model.stepValue.toString();
     _timeController.text = _model.targetTime.toString();
+    _windowManager = FloatingWindowManager();
+
+    // 设置电池模型和相关回调
+    _windowManager.setBatteryModel(
+      _model,
+      _toggleAutoCharging,
+      _openMainWindow,
+    );
   }
 
   @override
@@ -55,6 +65,7 @@ class _BatteryPageState extends State<BatteryPage> {
     _stepController.dispose();
     _timeController.dispose();
     _chargingTimer?.cancel();
+    _windowManager.closeFloatingWindow(); // 关闭悬浮窗口
     super.dispose();
   }
 
@@ -62,6 +73,12 @@ class _BatteryPageState extends State<BatteryPage> {
     setState(() {
       _model = newModel;
     });
+    // 通知悬浮窗口管理器模型已更新
+    _windowManager.setBatteryModel(
+      _model,
+      _toggleAutoCharging,
+      _openMainWindow,
+    );
   }
 
   void _increaseBattery() {
@@ -167,6 +184,18 @@ class _BatteryPageState extends State<BatteryPage> {
     return TimeUtils.formatTimeRemaining(clampedSeconds.round());
   }
 
+  // 打开主窗口
+  void _openMainWindow() {
+    // 这里可以添加打开主窗口的逻辑
+    // 例如：将应用窗口带到前台
+  }
+
+  // 切换悬浮窗口
+  void _toggleFloatingWindow() {
+    _windowManager.toggleFloatingWindow(context);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -187,6 +216,25 @@ class _BatteryPageState extends State<BatteryPage> {
               isManualMode: _model.isManualMode,
               onToggleMode: _toggleMode,
               batteryLevel: _model.batteryLevel,
+            ),
+            const SizedBox(height: 20),
+
+            // 悬浮窗口控制按钮
+            ElevatedButton(
+              onPressed: _toggleFloatingWindow,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purple,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(_windowManager.isFloatingWindowOpen ? Icons.visibility_off : Icons.visibility),
+                  const SizedBox(width: 8),
+                  Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗'),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
 
