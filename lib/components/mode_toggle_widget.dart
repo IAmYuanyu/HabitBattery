@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_battery/models/color_settings.dart';
 
 class ModeToggleWidget extends StatelessWidget {
   final bool isManualMode;
@@ -48,7 +49,7 @@ class ModeToggleWidget extends StatelessWidget {
             children: [
               Text(
                 '当前电量: ${batteryLevel.toStringAsFixed(1)}%',
-                style: const TextStyle(fontSize: 14, color: Colors.green),
+                style: TextStyle(fontSize: 14, color: ColorSettings.textColor),
               ),
             ],
           ),

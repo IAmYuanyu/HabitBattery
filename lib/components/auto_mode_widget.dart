@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_battery/models/color_settings.dart';
 
 class AutoModeWidget extends StatelessWidget {
   final bool isAutoCharging;
@@ -31,7 +32,7 @@ class AutoModeWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 32.0),
           child: Row(
             children: [
-              const Text('目标时间:', style: TextStyle(fontSize: 16)),
+              Text('目标时间:', style: TextStyle(fontSize: 16, color: ColorSettings.textColor)),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -64,7 +65,7 @@ class AutoModeWidget extends StatelessWidget {
         if (isAutoCharging)
           Text(
             '剩余时间: $timeRemaining',
-            style: const TextStyle(fontSize: 16, color: Colors.blue),
+            style: TextStyle(fontSize: 16, color: ColorSettings.textColor),
           ),
         const SizedBox(height: 20),
 
@@ -79,7 +80,7 @@ class AutoModeWidget extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               ),
-              child: Text(isAutoCharging ? '休息' : '开始', style: const TextStyle(fontSize: 18)),
+              child: Text(isAutoCharging ? '休息' : '开始', style: TextStyle(fontSize: 18, color: ColorSettings.textColor)),
             ),
           ],
         ),

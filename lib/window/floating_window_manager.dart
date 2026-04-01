@@ -235,6 +235,7 @@ class FloatingWindowManager {
   Widget _buildBatteryWidget() {
     final level = _batteryModel!.batteryLevel;
     final color = level < 20 ? Colors.red : level < 50 ? Colors.orange : Colors.green;
+    final textColor = level < 50 ? Colors.white : Colors.black87;
 
     return Container(
       width: 80,
@@ -263,6 +264,24 @@ class FloatingWindowManager {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          // 电量百分比文字
+          Center(
+            child: Text(
+              '${level.round()}%',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: textColor,
+                shadows: [
+                  const Shadow(
+                    blurRadius: 2,
+                    color: Colors.black54,
+                    offset: Offset(1, 1),
+                  ),
+                ],
               ),
             ),
           ),

@@ -56,14 +56,14 @@ class BatteryWidget extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: level > 50 ? Colors.white : Colors.grey.shade700,
-                        shadows: level > 50 ? [
+                        color: _getContrastTextColor(level),
+                        shadows: [
                           const Shadow(
-                            blurRadius: 2,
+                            blurRadius: 3,
                             color: Colors.black54,
                             offset: Offset(1, 1),
                           ),
-                        ] : null,
+                        ],
                       ),
                     ),
                   ),
@@ -100,6 +100,17 @@ class BatteryWidget extends StatelessWidget {
       return [Color(0xFFFFA726), Color(0xFFFFCC80)]; // 橙色渐变
     } else {
       return [Color(0xFF4CAF50), Color(0xFF81C784)]; // 绿色渐变
+    }
+  }
+
+  // 根据电量级别获取对比度合适的文字颜色
+  Color _getContrastTextColor(double level) {
+    if (level < 20) {
+      return Colors.white; // 红色背景用白色文字
+    } else if (level < 50) {
+      return Colors.black87; // 橙色背景用深色文字
+    } else {
+      return Colors.white; // 绿色背景用白色文字
     }
   }
 }

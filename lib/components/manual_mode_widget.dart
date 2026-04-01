@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_battery/models/color_settings.dart';
 
 class ManualModeWidget extends StatelessWidget {
   final double stepValue;
@@ -25,7 +26,7 @@ class ManualModeWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 32.0),
           child: Row(
             children: [
-              const Text('每次增减电量:', style: TextStyle(fontSize: 16)),
+              Text('每次增减电量:', style: TextStyle(fontSize: 16, color: ColorSettings.textColor)),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -55,7 +56,7 @@ class ManualModeWidget extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               ),
-              child: const Text('- 减少电量', style: TextStyle(fontSize: 18)),
+              child: Text('- 减少电量', style: TextStyle(fontSize: 18, color: ColorSettings.textColor)),
             ),
             const SizedBox(width: 20),
             ElevatedButton(
@@ -65,7 +66,7 @@ class ManualModeWidget extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               ),
-              child: const Text('+ 增加电量', style: TextStyle(fontSize: 18)),
+              child: Text('+ 增加电量', style: TextStyle(fontSize: 18, color: ColorSettings.textColor)),
             ),
           ],
         ),

@@ -274,7 +274,7 @@ class _BatteryPageState extends State<BatteryPage> {
                   children: [
                     Icon(_windowManager.isFloatingWindowOpen ? Icons.visibility_off : Icons.visibility),
                     const SizedBox(width: 8),
-                    Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗'),
+                    Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗', style: TextStyle(color: ColorSettings.textColor)),
                   ],
                 ),
               ),
