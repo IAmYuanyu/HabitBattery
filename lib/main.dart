@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -32,6 +33,23 @@ class _BatteryPageState extends State<BatteryPage> {
   double _stepValue = 1.0; // 默认增减步长
   final TextEditingController _stepController = TextEditingController(text: "1.0");
 
+  // 自动充电相关状态
+  bool _isAutoCharging = false;
+  bool _isManualMode = true; // true:手动模式, false:自动模式
+  double _targetTime = 60.0; // 目标时间（秒）
+  String _timeUnit = '秒'; // 时间单位
+  final TextEditingController _timeController = TextEditingController(text: "60");
+  Timer? _chargingTimer;
+  DateTime? _chargingStartTime;
+
+  @override
+  void dispose() {
+    _stepController.dispose();
+    _timeController.dispose();
+    _chargingTimer?.cancel();
+    super.dispose();
+  }
+
   void _increaseBattery() {
     setState(() {
       _batteryLevel = (_batteryLevel + _stepValue).clamp(0.0, 100.0);
@@ -51,6 +69,102 @@ class _BatteryPageState extends State<BatteryPage> {
     });
   }
 
+  void _toggleMode() {
+    setState(() {
+      _isManualMode = !_isManualMode;
+      if (!_isManualMode) {
+        _stopAutoCharging();
+      }
+    });
+  }
+
+  void _toggleAutoCharging() {
+    if (_isAutoCharging) {
+      _stopAutoCharging();
+    } else {
+      _startAutoCharging();
+    }
+  }
+
+  void _startAutoCharging() {
+    if (_batteryLevel >= 100.0) return;
+
+    setState(() {
+      _isAutoCharging = true;
+      _chargingStartTime = DateTime.now();
+    });
+
+    _chargingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_batteryLevel >= 100.0) {
+        _stopAutoCharging();
+        return;
+      }
+
+      final targetSeconds = _getTargetSeconds();
+      final chargePerSecond = 100.0 / targetSeconds;
+
+      setState(() {
+        _batteryLevel = (_batteryLevel + chargePerSecond).clamp(0.0, 100.0);
+      });
+    });
+  }
+
+  void _stopAutoCharging() {
+    _chargingTimer?.cancel();
+    setState(() {
+      _isAutoCharging = false;
+      _chargingStartTime = null;
+    });
+  }
+
+  double _getTargetSeconds() {
+    switch (_timeUnit) {
+      case '秒':
+        return _targetTime;
+      case '分钟':
+        return _targetTime * 60;
+      case '小时':
+        return _targetTime * 3600;
+      default:
+        return _targetTime;
+    }
+  }
+
+  void _updateTargetTime() {
+    final value = double.tryParse(_timeController.text) ?? 60.0;
+    setState(() {
+      _targetTime = value.clamp(1.0, 100000.0);
+    });
+  }
+
+  void _changeTimeUnit(String unit) {
+    setState(() {
+      _timeUnit = unit;
+    });
+  }
+
+  String _getTimeRemaining() {
+    if (!_isAutoCharging || _chargingStartTime == null) return '';
+
+    final elapsedSeconds = DateTime.now().difference(_chargingStartTime!).inSeconds;
+    final targetSeconds = _getTargetSeconds();
+    final remainingSeconds = targetSeconds - elapsedSeconds;
+
+    if (remainingSeconds <= 0) return '已完成';
+
+    final hours = remainingSeconds ~/ 3600;
+    final minutes = (remainingSeconds % 3600) ~/ 60;
+    final seconds = remainingSeconds % 60;
+
+    if (hours > 0) {
+      return '$hours时$minutes分$seconds秒';
+    } else if (minutes > 0) {
+      return '$minutes分$seconds秒';
+    } else {
+      return '$seconds秒';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -66,59 +180,172 @@ class _BatteryPageState extends State<BatteryPage> {
             BatteryWidget(level: _batteryLevel),
             const SizedBox(height: 40),
 
-            // 步长设置
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32.0),
-              child: Row(
-                children: [
-                  const Text('每次增减电量:', style: TextStyle(fontSize: 16)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: _stepController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        hintText: '输入增减步长',
-                        suffixText: '%',
-                      ),
-                      onChanged: (value) => _updateStepValue(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // 增减按钮
+            // 模式切换
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ElevatedButton(
-                  onPressed: _decreaseBattery,
+                  onPressed: _toggleMode,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: _isManualMode ? Colors.blue : Colors.grey,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   ),
-                  child: const Text('- 减少电量', style: TextStyle(fontSize: 18)),
+                  child: const Text('手动模式'),
                 ),
                 const SizedBox(width: 20),
                 ElevatedButton(
-                  onPressed: _increaseBattery,
+                  onPressed: _toggleMode,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
+                    backgroundColor: !_isManualMode ? Colors.blue : Colors.grey,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   ),
-                  child: const Text('+ 增加电量', style: TextStyle(fontSize: 18)),
+                  child: const Text('自动模式'),
                 ),
               ],
             ),
+            const SizedBox(height: 20),
+
+            // 手动模式界面
+            if (_isManualMode) ..._buildManualMode(),
+
+            // 自动模式界面
+            if (!_isManualMode) ..._buildAutoMode(),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _buildManualMode() {
+    return [
+      // 步长设置
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+        child: Row(
+          children: [
+            const Text('每次增减电量:', style: TextStyle(fontSize: 16)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _stepController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: '输入增减步长',
+                  suffixText: '%',
+                ),
+                onChanged: (value) => _updateStepValue(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 20),
+
+      // 增减按钮
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ElevatedButton(
+            onPressed: _decreaseBattery,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            ),
+            child: const Text('- 减少电量', style: TextStyle(fontSize: 18)),
+          ),
+          const SizedBox(width: 20),
+          ElevatedButton(
+            onPressed: _increaseBattery,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            ),
+            child: const Text('+ 增加电量', style: TextStyle(fontSize: 18)),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _buildAutoMode() {
+    return [
+      // 目标时间设置
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+        child: Row(
+          children: [
+            const Text('目标时间:', style: TextStyle(fontSize: 16)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _timeController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: '输入目标时间',
+                ),
+                onChanged: (value) => _updateTargetTime(),
+              ),
+            ),
+            const SizedBox(width: 10),
+            DropdownButton<String>(
+              value: _timeUnit,
+              items: ['秒', '分钟', '小时'].map((String unit) {
+                return DropdownMenuItem<String>(
+                  value: unit,
+                  child: Text(unit),
+                );
+              }).toList(),
+              onChanged: (value) => _changeTimeUnit(value!),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+
+      // 剩余时间显示
+      if (_isAutoCharging)
+        Text(
+          '剩余时间: ${_getTimeRemaining()}',
+          style: const TextStyle(fontSize: 16, color: Colors.blue),
+        ),
+      const SizedBox(height: 20),
+
+      // 开始/休息按钮
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ElevatedButton(
+            onPressed: _toggleAutoCharging,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _isAutoCharging ? Colors.orange : Colors.green,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            ),
+            child: Text(_isAutoCharging ? '休息' : '开始', style: const TextStyle(fontSize: 18)),
+          ),
+        ],
+      ),
+
+      // 充电进度信息
+      if (_isAutoCharging)
+        Column(
+          children: [
+            const SizedBox(height: 10),
+            Text(
+              '正在充电: ${_batteryLevel.toStringAsFixed(1)}%',
+              style: const TextStyle(fontSize: 14, color: Colors.green),
+            ),
+            Text(
+              '目标: ${_getTargetSeconds().round()}秒充满',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
+    ];
   }
 }
 
