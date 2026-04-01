@@ -194,11 +194,10 @@ class BatteryWidget extends StatelessWidget {
             ),
           ),
 
-          // 简约电池头（移除突出部分）
+          // 简约电池头（水平居中）
           Positioned(
-            top: 0,
+            top: -4,
             left: 25,
-            right: 25,
             child: Container(
               width: 30,
               height: 8,
