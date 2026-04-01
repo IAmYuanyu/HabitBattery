@@ -5,7 +5,9 @@ import 'components/battery_widget.dart';
 import 'components/manual_mode_widget.dart';
 import 'components/auto_mode_widget.dart';
 import 'components/mode_toggle_widget.dart';
+import 'components/color_picker_dialog.dart';
 import 'models/battery_model.dart';
+import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
 import 'window/floating_window_manager.dart';
 
@@ -20,8 +22,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Habit Battery',
+      debugShowCheckedModeBanner: false, // 移除debug标志
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.deepPurple,
+          brightness: Brightness.dark,
+        ),
         useMaterial3: true,
       ),
       home: const BatteryPage(),
@@ -79,6 +85,10 @@ class _BatteryPageState extends State<BatteryPage> {
       _toggleAutoCharging,
       _openMainWindow,
     );
+    // 强制更新悬浮窗口显示
+    if (_windowManager.isFloatingWindowOpen) {
+      _windowManager.updateFloatingWindow();
+    }
   }
 
   void _increaseBattery() {
@@ -184,6 +194,20 @@ class _BatteryPageState extends State<BatteryPage> {
     return TimeUtils.formatTimeRemaining(clampedSeconds.round());
   }
 
+  // 显示颜色选择器
+  void _showColorPicker() {
+    showDialog(
+      context: context,
+      builder: (context) => ColorPickerDialog(
+        initialColor: ColorSettings.baseColor,
+        onColorChanged: (color) {
+          ColorSettings.baseColor = color;
+          setState(() {});
+        },
+      ),
+    );
+  }
+
   // 打开主窗口
   void _openMainWindow() {
     // 这里可以添加打开主窗口的逻辑
@@ -201,66 +225,85 @@ class _BatteryPageState extends State<BatteryPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Habit Battery'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent, // 透明背景
+        elevation: 0, // 移除阴影
+        foregroundColor: Colors.white, // 白色图标
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.palette),
+            onPressed: _showColorPicker,
+            tooltip: '自定义颜色',
+          ),
+        ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // 电池组件
-            BatteryWidget(level: _model.batteryLevel),
-            const SizedBox(height: 40),
+      extendBodyBehindAppBar: true, // 让body内容延伸到AppBar后面
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: ColorSettings.gradientColors,
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // 电池组件
+              BatteryWidget(level: _model.batteryLevel),
+              const SizedBox(height: 40),
 
-            // 模式切换和状态显示
-            ModeToggleWidget(
-              isManualMode: _model.isManualMode,
-              onToggleMode: _toggleMode,
-              batteryLevel: _model.batteryLevel,
-            ),
-            const SizedBox(height: 20),
+              // 模式切换和状态显示
+              ModeToggleWidget(
+                isManualMode: _model.isManualMode,
+                onToggleMode: _toggleMode,
+                batteryLevel: _model.batteryLevel,
+              ),
+              const SizedBox(height: 20),
 
-            // 悬浮窗口控制按钮
-            ElevatedButton(
-              onPressed: _toggleFloatingWindow,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purple,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              // 悬浮窗口控制按钮
+              ElevatedButton(
+                onPressed: _toggleFloatingWindow,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorSettings.buttonColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(_windowManager.isFloatingWindowOpen ? Icons.visibility_off : Icons.visibility),
+                    const SizedBox(width: 8),
+                    Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗'),
+                  ],
+                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(_windowManager.isFloatingWindowOpen ? Icons.visibility_off : Icons.visibility),
-                  const SizedBox(width: 8),
-                  Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            // 手动模式界面
-            if (_model.isManualMode)
-              ManualModeWidget(
-                stepValue: _model.stepValue,
-                stepController: _stepController,
-                onIncrease: _increaseBattery,
-                onDecrease: _decreaseBattery,
-                onStepValueChanged: _updateStepValue,
-              ),
+              // 手动模式界面
+              if (_model.isManualMode)
+                ManualModeWidget(
+                  stepValue: _model.stepValue,
+                  stepController: _stepController,
+                  onIncrease: _increaseBattery,
+                  onDecrease: _decreaseBattery,
+                  onStepValueChanged: _updateStepValue,
+                ),
 
-            // 自动模式界面
-            if (!_model.isManualMode)
-              AutoModeWidget(
-                isAutoCharging: _model.isAutoCharging,
-                targetTime: _model.targetTime,
-                timeUnit: _model.timeUnit,
-                timeController: _timeController,
-                timeRemaining: _getTimeRemaining(),
-                onToggleAutoCharging: _toggleAutoCharging,
-                onTimeUnitChanged: _changeTimeUnit,
-                onTargetTimeChanged: _updateTargetTime,
-              ),
-          ],
+              // 自动模式界面
+              if (!_model.isManualMode)
+                AutoModeWidget(
+                  isAutoCharging: _model.isAutoCharging,
+                  targetTime: _model.targetTime,
+                  timeUnit: _model.timeUnit,
+                  timeController: _timeController,
+                  timeRemaining: _getTimeRemaining(),
+                  onToggleAutoCharging: _toggleAutoCharging,
+                  onTimeUnitChanged: _changeTimeUnit,
+                  onTargetTimeChanged: _updateTargetTime,
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -12,16 +12,16 @@ class FloatingWindowManager {
 
   // 窗口位置和大小
   Offset _windowPosition = Offset(100, 100);
-  Size _windowSize = Size(200, 300);
+  Size _windowSize = Size(100, 60);
 
   // 窗口置顶状态
   bool _alwaysOnTop = true;
 
-  // 显示剩余时间
-  bool _showRemainingTime = true;
-
   // 监听器列表
   final List<VoidCallback> _listeners = [];
+
+  // 防止重复打开菜单
+  bool _isMenuOpen = false;
 
   // BatteryModel引用
   BatteryModel? _batteryModel;
@@ -36,7 +36,6 @@ class FloatingWindowManager {
   Offset get windowPosition => _windowPosition;
   Size get windowSize => _windowSize;
   bool get alwaysOnTop => _alwaysOnTop;
-  bool get showRemainingTime => _showRemainingTime;
 
   // 设置电池模型和相关回调
   void setBatteryModel(BatteryModel model, VoidCallback onToggleAutoCharging, VoidCallback onOpenMainWindow) {
@@ -79,88 +78,35 @@ class FloatingWindowManager {
         child: Material(
           color: Colors.transparent,
           child: GestureDetector(
+            onPanStart: (details) {
+              // 开始拖拽
+              _windowPosition = Offset(
+                _windowPosition.dx,
+                _windowPosition.dy,
+              );
+              _overlayEntry?.markNeedsBuild();
+            },
+            onPanUpdate: (details) {
+              // 更新拖拽位置
+              _windowPosition = Offset(
+                _windowPosition.dx + details.delta.dx,
+                _windowPosition.dy + details.delta.dy,
+              );
+              _overlayEntry?.markNeedsBuild();
+            },
             onSecondaryTapDown: (details) {
+              if (_isMenuOpen) return;
+              _isMenuOpen = true;
               _showContextMenu(context, details.globalPosition);
             },
             child: Container(
               width: _windowSize.width,
               height: _windowSize.height,
               decoration: BoxDecoration(
-                color: Color.fromRGBO(0, 0, 0, 179),
+                color: Colors.transparent, // 完全透明背景
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Color.fromRGBO(128, 128, 128, 128),
-                  width: 2,
-                ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // 电池显示
-                  _buildBatteryWidget(),
-                  const SizedBox(height: 10),
-
-                  // 电量百分比
-                  Text(
-                    '${_batteryModel!.batteryLevel.toStringAsFixed(1)}%',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  // 剩余时间显示（仅在自动充电模式且开启显示时）
-                  if (!_batteryModel!.isManualMode &&
-                      _batteryModel!.isAutoCharging &&
-                      _showRemainingTime)
-                    Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        Text(
-                          '剩余时间',
-                          style: TextStyle(
-                            color: Colors.green,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                  // 充电状态指示
-                  if (!_batteryModel!.isManualMode)
-                    Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _batteryModel!.isAutoCharging ? Colors.green : Colors.orange,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Text(
-                            _batteryModel!.isAutoCharging ? '充电中' : '待机',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                  // 操作提示
-                  const SizedBox(height: 8),
-                  Text(
-                    '右键设置',
-                    style: TextStyle(
-                      color: Color.fromRGBO(128, 128, 128, 179),
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
+              child: _buildBatteryWidget(),
             ),
           ),
         ),
@@ -195,6 +141,7 @@ class FloatingWindowManager {
 
   // 显示右键菜单
   void _showContextMenu(BuildContext context, Offset position) {
+    // 使用全局上下文来显示菜单，避免被悬浮窗遮挡
     final RenderBox overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final RelativeRect positionRect = RelativeRect.fromLTRB(
       position.dx,
@@ -228,16 +175,6 @@ class FloatingWindowManager {
           ),
         ),
         PopupMenuItem<String>(
-          value: 'toggle_time',
-          child: Row(
-            children: [
-              Icon(_showRemainingTime ? Icons.visibility_off : Icons.visibility, size: 18),
-              SizedBox(width: 8),
-              Text(_showRemainingTime ? '隐藏剩余时间' : '显示剩余时间'),
-            ],
-          ),
-        ),
-        PopupMenuItem<String>(
           value: 'toggle_top',
           child: Row(
             children: [
@@ -259,10 +196,18 @@ class FloatingWindowManager {
         ),
       ],
     ).then((value) {
+      _isMenuOpen = false;
       if (value != null) {
         _handleMenuSelection(value);
       }
     });
+  }
+
+  // 更新剩余时间显示
+  void updateTimeRemaining(String timeRemaining) {
+    // 这里可以更新剩余时间显示
+    // 由于悬浮窗口是实时构建的，只需要标记需要重新构建即可
+    _overlayEntry?.markNeedsBuild();
   }
 
   // 处理菜单选择
@@ -275,7 +220,7 @@ class FloatingWindowManager {
         _onToggleAutoCharging?.call();
         break;
       case 'toggle_time':
-        toggleRemainingTime();
+        // 移除剩余时间显示功能
         break;
       case 'toggle_top':
         toggleAlwaysOnTop();
@@ -300,13 +245,6 @@ class FloatingWindowManager {
       ),
       child: Stack(
         children: [
-          // 背景
-          Container(
-            decoration: BoxDecoration(
-              color: Color.fromRGBO(0, 0, 0, 128),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
           // 电量填充
           Container(
             width: 76 * (level / 100),
@@ -351,9 +289,8 @@ class FloatingWindowManager {
     _notifyListeners();
   }
 
-  // 切换剩余时间显示
-  void toggleRemainingTime() {
-    _showRemainingTime = !_showRemainingTime;
-    _notifyListeners();
+  // 更新悬浮窗口显示
+  void updateFloatingWindow() {
+    _overlayEntry?.markNeedsBuild();
   }
 }

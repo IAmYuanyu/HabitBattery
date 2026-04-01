@@ -19,6 +19,7 @@ class ModeToggleWidget extends StatelessWidget {
         // 模式切换
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min, // 改为min避免溢出
           children: [
             ElevatedButton(
               onPressed: onToggleMode,
