@@ -62,24 +62,8 @@ class _BatteryPageState extends State<BatteryPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // 电池和电量显示
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // 电池组件
-                BatteryWidget(level: _batteryLevel),
-                const SizedBox(width: 20),
-                // 电量百分比显示
-                Text(
-                  '${_batteryLevel.toStringAsFixed(1)}%',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue,
-                  ),
-                ),
-              ],
-            ),
+            // 电池组件
+            BatteryWidget(level: _batteryLevel),
             const SizedBox(height: 40),
 
             // 步长设置
@@ -186,14 +170,33 @@ class BatteryWidget extends StatelessWidget {
                       ),
                     ),
                   ),
+
+                  // 电量百分比显示在电池内部（完全居中）
+                  Center(
+                    child: Text(
+                      '${level.round()}%',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: level > 50 ? Colors.white : Colors.grey.shade700,
+                        shadows: level > 50 ? [
+                          const Shadow(
+                            blurRadius: 2,
+                            color: Colors.black54,
+                            offset: Offset(1, 1),
+                          ),
+                        ] : null,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
 
-          // 简约电池头
+          // 简约电池头（移除突出部分）
           Positioned(
-            top: -6,
+            top: 0,
             left: 25,
             right: 25,
             child: Container(
@@ -201,27 +204,9 @@ class BatteryWidget extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(
                 color: Colors.grey.shade400,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-
-          // 电量百分比显示在电池内部（居中）
-          Positioned.fill(
-            child: Center(
-              child: Text(
-                '${level.round()}%',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: level > 50 ? Colors.white : Colors.grey.shade700,
-                  shadows: level > 50 ? [
-                    const Shadow(
-                      blurRadius: 2,
-                      color: Colors.black54,
-                      offset: Offset(1, 1),
-                    ),
-                  ] : null,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(4),
+                  topRight: Radius.circular(4),
                 ),
               ),
             ),
