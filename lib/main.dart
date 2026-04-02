@@ -255,29 +255,43 @@ class _BatteryPageState extends State<BatteryPage> {
             padding: const EdgeInsets.all(16.0),
             child: Column(
               children: [
-                // 电池显示区域
+                // 电池显示区域 - 水平布局
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Color.fromRGBO(255, 255, 255, 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Column(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '当前电量',
-                        style: GoogleFonts.notoSansSc(
-                          fontSize: 18,
-                          color: Colors.white70,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '当前电量',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 18,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${_model.batteryLevel.round()}%',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
                       BatteryWidget(level: _model.batteryLevel),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
 
                 // 控制区域
                 Container(

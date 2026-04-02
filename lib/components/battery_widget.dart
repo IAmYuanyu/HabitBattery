@@ -9,47 +9,47 @@ class BatteryWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 180,
-      height: 300,
+      width: 120,
+      height: 60,
       child: Stack(
         children: [
-          // 现代风格电池外壳
+          // 水平电池外壳
           Container(
-            width: 120,
-            height: 250,
+            width: 100,
+            height: 40,
             decoration: BoxDecoration(
-              border: Border.all(color: Color.fromRGBO(255, 255, 255, 0.3), width: 4),
-              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Color.fromRGBO(255, 255, 255, 0.3), width: 3),
+              borderRadius: BorderRadius.circular(12),
               color: Color.fromRGBO(255, 255, 255, 0.1),
               boxShadow: [
                 BoxShadow(
                   color: Color.fromRGBO(0, 0, 0, 0.3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(9),
               child: Stack(
                 children: [
-                  // 电量填充 - 现代渐变效果
+                  // 电量填充 - 水平方向
                   Align(
-                    alignment: Alignment.bottomCenter,
+                    alignment: Alignment.centerLeft,
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 800),
                       curve: Curves.easeOutCubic,
-                      width: double.infinity,
-                      height: (level / 100) * 250,
+                      width: (level / 100) * 94,
+                      height: double.infinity,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
                           colors: _getBatteryColors(level),
                         ),
-                        borderRadius: BorderRadius.vertical(
-                          bottom: Radius.circular(20),
-                          top: Radius.circular(level > 95 ? 20 : 0),
+                        borderRadius: BorderRadius.horizontal(
+                          left: Radius.circular(9),
+                          right: Radius.circular(level > 95 ? 9 : 0),
                         ),
                       ),
                     ),
@@ -58,22 +58,22 @@ class BatteryWidget extends StatelessWidget {
                   // 电量百分比显示
                   Center(
                     child: Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Color.fromRGBO(0, 0, 0, 0.4),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         '${level.round()}%',
                         style: GoogleFonts.notoSansSc(
-                          fontSize: 20,
+                          fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: _getContrastTextColor(level),
                           shadows: [
                             const Shadow(
-                              blurRadius: 6,
+                              blurRadius: 4,
                               color: Colors.black54,
-                              offset: Offset(2, 2),
+                              offset: Offset(1, 1),
                             ),
                           ],
                         ),
@@ -85,24 +85,23 @@ class BatteryWidget extends StatelessWidget {
             ),
           ),
 
-          // 电池头
+          // 电池头 - 右侧
           Positioned(
-            top: -8,
-            left: 45,
+            right: 0,
+            top: 12,
             child: Container(
-              width: 30,
-              height: 12,
+              width: 6,
+              height: 16,
               decoration: BoxDecoration(
                 color: Color.fromRGBO(255, 255, 255, 0.3),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  topRight: Radius.circular(8),
+                borderRadius: const BorderRadius.horizontal(
+                  right: Radius.circular(3),
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: Color.fromRGBO(0, 0, 0, 0.2),
-                    blurRadius: 6,
-                    offset: const Offset(0, 3),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
                   ),
                 ],
               ),
