@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:habit_battery/models/color_settings.dart';
+import '../models/color_settings.dart';
 
 class ManualModeWidget extends StatelessWidget {
   final double stepValue;
@@ -21,25 +21,49 @@ class ManualModeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // 标题
+        Text(
+          '手动模式',
+          style: GoogleFonts.notoSansSc(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 16),
+
         // 步长设置
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
-          child: Row(
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Color.fromRGBO(255, 255, 255, 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('每次增减电量:', style: GoogleFonts.notoSansSc(fontSize: 16, color: ColorSettings.textColor)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: stepController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: '输入增减步长',
-                    suffixText: '%',
+              Text(
+                '每次增减电量',
+                style: GoogleFonts.notoSansSc(fontSize: 16, color: Colors.white70),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: stepController,
+                keyboardType: TextInputType.number,
+                style: GoogleFonts.notoSansSc(color: Colors.white),
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Color.fromRGBO(255, 255, 255, 0.3)),
                   ),
-                  onChanged: onStepValueChanged,
+                  hintText: '输入增减步长',
+                  hintStyle: GoogleFonts.notoSansSc(color: Colors.grey.shade500),
+                  suffixText: '%',
+                  suffixStyle: GoogleFonts.notoSansSc(color: Colors.white70),
                 ),
+                onChanged: onStepValueChanged,
               ),
             ],
           ),
@@ -48,26 +72,36 @@ class ManualModeWidget extends StatelessWidget {
 
         // 增减按钮
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            ElevatedButton(
-              onPressed: onDecrease,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: onDecrease,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorSettings.buttonColor,
+                  foregroundColor: ColorSettings.textColor,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text('- 减少电量', style: GoogleFonts.notoSansSc(fontSize: 16)),
               ),
-              child: Text('- 减少电量', style: GoogleFonts.notoSansSc(fontSize: 18, color: ColorSettings.textColor)),
             ),
-            const SizedBox(width: 20),
-            ElevatedButton(
-              onPressed: onIncrease,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: onIncrease,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorSettings.buttonColor,
+                  foregroundColor: ColorSettings.textColor,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text('+ 增加电量', style: GoogleFonts.notoSansSc(fontSize: 16)),
               ),
-              child: Text('+ 增加电量', style: GoogleFonts.notoSansSc(fontSize: 18, color: ColorSettings.textColor)),
             ),
           ],
         ),

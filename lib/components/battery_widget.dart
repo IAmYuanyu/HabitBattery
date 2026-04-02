@@ -8,63 +8,75 @@ class BatteryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 120,
-      height: 240,
+    return SizedBox(
+      width: 180,
+      height: 300,
       child: Stack(
         children: [
-          // 简约电池外壳
+          // 现代风格电池外壳
           Container(
-            width: 80,
-            height: 200,
+            width: 120,
+            height: 250,
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade400, width: 2),
-              borderRadius: BorderRadius.circular(16),
-              color: Colors.white,
+              border: Border.all(color: Color.fromRGBO(255, 255, 255, 0.3), width: 4),
+              borderRadius: BorderRadius.circular(24),
+              color: Color.fromRGBO(255, 255, 255, 0.1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.shade300,
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
+                  color: Color.fromRGBO(0, 0, 0, 0.3),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(20),
               child: Stack(
                 children: [
-                  // 电量填充 - 充满整个电池
+                  // 电量填充 - 现代渐变效果
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 500),
+                      duration: const Duration(milliseconds: 800),
+                      curve: Curves.easeOutCubic,
                       width: double.infinity,
-                      height: (level / 100) * 200, // 100%时充满整个电池
+                      height: (level / 100) * 250,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: _getBatteryColors(level),
                         ),
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(20),
+                          top: Radius.circular(level > 95 ? 20 : 0),
+                        ),
                       ),
                     ),
                   ),
 
-                  // 电量百分比显示在电池内部（完全居中）
+                  // 电量百分比显示
                   Center(
-                    child: Text(
-                      '${level.round()}%',
-                      style: GoogleFonts.notoSansSc(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: _getContrastTextColor(level),
-                        shadows: [
-                          const Shadow(
-                            blurRadius: 3,
-                            color: Colors.black54,
-                            offset: Offset(1, 1),
-                          ),
-                        ],
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Color.fromRGBO(0, 0, 0, 0.4),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${level.round()}%',
+                        style: GoogleFonts.notoSansSc(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: _getContrastTextColor(level),
+                          shadows: [
+                            const Shadow(
+                              blurRadius: 6,
+                              color: Colors.black54,
+                              offset: Offset(2, 2),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -73,19 +85,26 @@ class BatteryWidget extends StatelessWidget {
             ),
           ),
 
-          // 简约电池头（水平居中）
+          // 电池头
           Positioned(
-            top: -4,
-            left: 25,
+            top: -8,
+            left: 45,
             child: Container(
               width: 30,
-              height: 8,
+              height: 12,
               decoration: BoxDecoration(
-                color: Colors.grey.shade400,
+                color: Color.fromRGBO(255, 255, 255, 0.3),
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(4),
-                  topRight: Radius.circular(4),
+                  topLeft: Radius.circular(8),
+                  topRight: Radius.circular(8),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color.fromRGBO(0, 0, 0, 0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
             ),
           ),
@@ -96,22 +115,21 @@ class BatteryWidget extends StatelessWidget {
 
   List<Color> _getBatteryColors(double level) {
     if (level < 20) {
-      return [Color(0xFFFF6B6B), Color(0xFFFF8E8E)]; // 红色渐变
+      return [Color(0xFFFF5252), Color(0xFFFF8A80)];
     } else if (level < 50) {
-      return [Color(0xFFFFA726), Color(0xFFFFCC80)]; // 橙色渐变
+      return [Color(0xFFFF9800), Color(0xFFFFB74D)];
     } else {
-      return [Color(0xFF4CAF50), Color(0xFF81C784)]; // 绿色渐变
+      return [Color(0xFF4CAF50), Color(0xFF81C784)];
     }
   }
 
-  // 根据电量级别获取对比度合适的文字颜色
   Color _getContrastTextColor(double level) {
     if (level < 20) {
-      return Colors.white; // 红色背景用白色文字
+      return Colors.white;
     } else if (level < 50) {
-      return Colors.black87; // 橙色背景用深色文字
+      return Colors.black87;
     } else {
-      return Colors.white; // 绿色背景用白色文字
+      return Colors.white;
     }
   }
 }

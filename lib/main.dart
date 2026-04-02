@@ -23,14 +23,30 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Habit Battery',
-      debugShowCheckedModeBanner: false, // 移除debug标志
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
+          seedColor: ColorSettings.baseColor,
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
-        textTheme: GoogleFonts.notoSansScTextTheme(), // 使用思源黑体
+        textTheme: GoogleFonts.notoSansScTextTheme(),
+        cardTheme: CardThemeData(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: ColorSettings.buttonColor,
+            foregroundColor: ColorSettings.textColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          ),
+        ),
       ),
       home: const BatteryPage(),
     );
@@ -50,7 +66,7 @@ class _BatteryPageState extends State<BatteryPage> {
   final TextEditingController _timeController = TextEditingController(text: "60");
   Timer? _chargingTimer;
   DateTime? _chargingStartTime;
-  double _initialBatteryLevel = 0.0; // 记录开始充电时的电量
+  double _initialBatteryLevel = 0.0;
   late FloatingWindowManager _windowManager;
 
   @override
@@ -60,7 +76,6 @@ class _BatteryPageState extends State<BatteryPage> {
     _timeController.text = _model.targetTime.toString();
     _windowManager = FloatingWindowManager();
 
-    // 设置电池模型和相关回调
     _windowManager.setBatteryModel(
       _model,
       _toggleAutoCharging,
@@ -73,7 +88,7 @@ class _BatteryPageState extends State<BatteryPage> {
     _stepController.dispose();
     _timeController.dispose();
     _chargingTimer?.cancel();
-    _windowManager.closeFloatingWindow(); // 关闭悬浮窗口
+    _windowManager.closeFloatingWindow();
     super.dispose();
   }
 
@@ -81,13 +96,11 @@ class _BatteryPageState extends State<BatteryPage> {
     setState(() {
       _model = newModel;
     });
-    // 通知悬浮窗口管理器模型已更新
     _windowManager.setBatteryModel(
       _model,
       _toggleAutoCharging,
       _openMainWindow,
     );
-    // 强制更新悬浮窗口显示
     if (_windowManager.isFloatingWindowOpen) {
       _windowManager.updateFloatingWindow();
     }
@@ -137,11 +150,9 @@ class _BatteryPageState extends State<BatteryPage> {
       isAutoCharging: true,
     ));
     _chargingStartTime = DateTime.now();
-    _initialBatteryLevel = _model.batteryLevel; // 记录开始充电时的电量
+    _initialBatteryLevel = _model.batteryLevel;
 
     final targetSeconds = TimeUtils.getTargetSeconds(_model.targetTime, _model.timeUnit);
-
-    // 计算每秒充电量（始终从0%到100%的充电速率）
     final chargePerSecond = 100.0 / targetSeconds;
 
     _chargingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -183,20 +194,13 @@ class _BatteryPageState extends State<BatteryPage> {
 
     final targetSeconds = TimeUtils.getTargetSeconds(_model.targetTime, _model.timeUnit);
     final elapsedSeconds = DateTime.now().difference(_chargingStartTime!).inSeconds;
-
-    // 计算从开始充电到充满所需的总时间
     final totalTimeNeeded = targetSeconds * ((100.0 - _initialBatteryLevel) / 100.0);
-
-    // 剩余时间 = 总需要时间 - 已过去时间
     final remainingSeconds = totalTimeNeeded - elapsedSeconds;
-
-    // 确保剩余时间不小于0
     final clampedSeconds = remainingSeconds < 0 ? 0 : remainingSeconds;
 
     return TimeUtils.formatTimeRemaining(clampedSeconds.round());
   }
 
-  // 显示颜色选择器
   void _showColorPicker() {
     showDialog(
       context: context,
@@ -210,13 +214,10 @@ class _BatteryPageState extends State<BatteryPage> {
     );
   }
 
-  // 打开主窗口
   void _openMainWindow() {
-    // 这里可以添加打开主窗口的逻辑
-    // 例如：将应用窗口带到前台
+    // 打开主窗口逻辑
   }
 
-  // 切换悬浮窗口
   void _toggleFloatingWindow() {
     _windowManager.toggleFloatingWindow(context);
     setState(() {});
@@ -226,10 +227,13 @@ class _BatteryPageState extends State<BatteryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Habit Battery'),
-        backgroundColor: Colors.transparent, // 透明背景
-        elevation: 0, // 移除阴影
-        foregroundColor: Colors.white, // 白色图标
+        title: Text(
+          'Habit Battery',
+          style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: ColorSettings.baseColor,
+        elevation: 2,
+        foregroundColor: ColorSettings.textColor,
         actions: [
           IconButton(
             icon: const Icon(Icons.palette),
@@ -238,7 +242,6 @@ class _BatteryPageState extends State<BatteryPage> {
           ),
         ],
       ),
-      extendBodyBehindAppBar: true, // 让body内容延伸到AppBar后面
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -247,64 +250,106 @@ class _BatteryPageState extends State<BatteryPage> {
             colors: ColorSettings.gradientColors,
           ),
         ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // 电池组件
-              BatteryWidget(level: _model.batteryLevel),
-              const SizedBox(height: 40),
-
-              // 模式切换和状态显示
-              ModeToggleWidget(
-                isManualMode: _model.isManualMode,
-                onToggleMode: _toggleMode,
-                batteryLevel: _model.batteryLevel,
-              ),
-              const SizedBox(height: 20),
-
-              // 悬浮窗口控制按钮
-              ElevatedButton(
-                onPressed: _toggleFloatingWindow,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorSettings.buttonColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                // 电池显示区域
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Color.fromRGBO(255, 255, 255, 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        '当前电量',
+                        style: GoogleFonts.notoSansSc(
+                          fontSize: 18,
+                          color: Colors.white70,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      BatteryWidget(level: _model.batteryLevel),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(_windowManager.isFloatingWindowOpen ? Icons.visibility_off : Icons.visibility),
-                    const SizedBox(width: 8),
-                    Text(_windowManager.isFloatingWindowOpen ? '关闭悬浮窗' : '打开悬浮窗', style: GoogleFonts.notoSansSc(color: ColorSettings.textColor)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-              // 手动模式界面
-              if (_model.isManualMode)
-                ManualModeWidget(
-                  stepValue: _model.stepValue,
-                  stepController: _stepController,
-                  onIncrease: _increaseBattery,
-                  onDecrease: _decreaseBattery,
-                  onStepValueChanged: _updateStepValue,
-                ),
+                // 控制区域
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Color.fromRGBO(255, 255, 255, 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      ModeToggleWidget(
+                        isManualMode: _model.isManualMode,
+                        onToggleMode: _toggleMode,
+                        batteryLevel: _model.batteryLevel,
+                      ),
+                      const SizedBox(height: 20),
 
-              // 自动模式界面
-              if (!_model.isManualMode)
-                AutoModeWidget(
-                  isAutoCharging: _model.isAutoCharging,
-                  targetTime: _model.targetTime,
-                  timeUnit: _model.timeUnit,
-                  timeController: _timeController,
-                  timeRemaining: _getTimeRemaining(),
-                  onToggleAutoCharging: _toggleAutoCharging,
-                  onTimeUnitChanged: _changeTimeUnit,
-                  onTargetTimeChanged: _updateTargetTime,
+                      // 悬浮窗口控制
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Color.fromRGBO(255, 255, 255, 0.05),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '悬浮窗口',
+                              style: GoogleFonts.notoSansSc(
+                                fontSize: 16,
+                                color: Colors.white70,
+                              ),
+                            ),
+                            Switch(
+                              value: _windowManager.isFloatingWindowOpen,
+                              onChanged: (value) => _toggleFloatingWindow(),
+                              activeThumbColor: ColorSettings.buttonColor,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // 模式相关设置
+                      if (_model.isManualMode)
+                        ManualModeWidget(
+                          stepValue: _model.stepValue,
+                          stepController: _stepController,
+                          onIncrease: _increaseBattery,
+                          onDecrease: _decreaseBattery,
+                          onStepValueChanged: _updateStepValue,
+                        ),
+
+                      if (!_model.isManualMode)
+                        AutoModeWidget(
+                          isAutoCharging: _model.isAutoCharging,
+                          targetTime: _model.targetTime,
+                          timeUnit: _model.timeUnit,
+                          timeController: _timeController,
+                          timeRemaining: _getTimeRemaining(),
+                          onToggleAutoCharging: _toggleAutoCharging,
+                          onTimeUnitChanged: _changeTimeUnit,
+                          onTargetTimeChanged: _updateTargetTime,
+                        ),
+                    ],
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

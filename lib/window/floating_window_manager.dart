@@ -235,36 +235,47 @@ class FloatingWindowManager {
   // 构建电池组件
   Widget _buildBatteryWidget() {
     final level = _batteryModel!.batteryLevel;
-    final color = level < 20 ? Colors.red : level < 50 ? Colors.orange : Colors.green;
+    final color = level < 20 ? Color(0xFFFF5252) : level < 50 ? Color(0xFFFF9800) : Color(0xFF4CAF50);
     final textColor = level < 50 ? Colors.white : Colors.black87;
 
     return Container(
-      width: 80,
-      height: 40,
+      width: 100,
+      height: 50,
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.white, width: 2),
-        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Color.fromRGBO(255, 255, 255, 0.8), width: 3),
+        borderRadius: BorderRadius.circular(8),
+        color: Color.fromRGBO(30, 27, 36, 0.9), // Material Design 3 Surface variant
+        boxShadow: [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Stack(
         children: [
           // 电量填充
           Container(
-            width: 76 * (level / 100),
+            width: 94 * (level / 100),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
           // 电池顶部
           Positioned(
-            top: -4,
-            left: 30,
+            top: -6,
+            left: 38,
             child: Container(
-              width: 20,
-              height: 4,
+              width: 24,
+              height: 6,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(2),
+                color: Color.fromRGBO(255, 255, 255, 0.8),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(3),
+                  topRight: Radius.circular(3),
+                ),
               ),
             ),
           ),
@@ -273,12 +284,12 @@ class FloatingWindowManager {
             child: Text(
               '${level.round()}%',
               style: GoogleFonts.notoSansSc(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: textColor,
                 shadows: [
                   const Shadow(
-                    blurRadius: 2,
+                    blurRadius: 3,
                     color: Colors.black54,
                     offset: Offset(1, 1),
                   ),
