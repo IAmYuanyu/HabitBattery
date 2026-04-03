@@ -38,11 +38,8 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final isDarkMode = brightness == Brightness.dark;
-
     return Dialog(
-      backgroundColor: isDarkMode ? Color.fromRGBO(40, 40, 40, 1) : Colors.white,
+      backgroundColor: Colors.white, // 柔和白色背景
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -55,7 +52,7 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
             Container(
               width: 200,
               decoration: BoxDecoration(
-                color: isDarkMode ? Color.fromRGBO(50, 50, 50, 1) : Colors.grey.shade100,
+                color: Colors.grey.shade50, // 浅灰色背景
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(16),
                   bottomLeft: Radius.circular(16),
@@ -71,7 +68,7 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
                       style: GoogleFonts.notoSansSc(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: isDarkMode ? Colors.white : Colors.black87,
+                        color: Colors.black87, // 深灰色文字
                       ),
                     ),
                   ),
@@ -90,7 +87,6 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
                               _selectedIndex = index;
                             });
                           },
-                          isDarkMode: isDarkMode,
                         );
                       },
                     ),
@@ -106,7 +102,7 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
                     topRight: Radius.circular(16),
                     bottomRight: Radius.circular(16),
                   ),
-                  color: isDarkMode ? Color.fromRGBO(30, 30, 30, 1) : Colors.white,
+                  color: Colors.white, // 柔和白色背景
                 ),
                 child: _menuItems[_selectedIndex]['content'],
               ),
@@ -122,7 +118,6 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
     required IconData icon,
     required bool isSelected,
     required VoidCallback onTap,
-    required bool isDarkMode,
   }) {
     return InkWell(
       onTap: onTap,
@@ -130,7 +125,7 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? (isDarkMode ? Color.fromRGBO(70, 70, 70, 1) : Colors.grey.shade300)
+              ? Colors.grey.shade200 // 选中项浅灰色背景
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
@@ -139,14 +134,14 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
             Icon(
               icon,
               size: 20,
-              color: isDarkMode ? Colors.white : Colors.black87,
+              color: Colors.black87, // 深灰色文字
             ),
             const SizedBox(width: 12),
             Text(
               title,
               style: GoogleFonts.notoSansSc(
                 fontSize: 16,
-                color: isDarkMode ? Colors.white : Colors.black87,
+                color: Colors.black87, // 深灰色文字
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -162,9 +157,6 @@ class DataManagementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final isDarkMode = brightness == Brightness.dark;
-
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -175,7 +167,7 @@ class DataManagementPage extends StatelessWidget {
             style: GoogleFonts.notoSansSc(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: isDarkMode ? Colors.white : Colors.black87,
+              color: Colors.black87, // 深灰色文字
             ),
           ),
           const SizedBox(height: 16),
@@ -183,7 +175,7 @@ class DataManagementPage extends StatelessWidget {
             '管理应用数据和设置',
             style: GoogleFonts.notoSansSc(
               fontSize: 14,
-              color: isDarkMode ? Colors.white70 : Colors.black54,
+              color: Colors.black54, // 中灰色文字
             ),
           ),
           const SizedBox(height: 32),
@@ -390,9 +382,6 @@ class ColorThemePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final isDarkMode = brightness == Brightness.dark;
-
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -403,7 +392,7 @@ class ColorThemePage extends StatelessWidget {
             style: GoogleFonts.notoSansSc(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: isDarkMode ? Colors.white : Colors.black87,
+              color: Colors.black87, // 深灰色文字
             ),
           ),
           const SizedBox(height: 16),
@@ -411,7 +400,7 @@ class ColorThemePage extends StatelessWidget {
             '自定义应用的主题颜色',
             style: GoogleFonts.notoSansSc(
               fontSize: 14,
-              color: isDarkMode ? Colors.white70 : Colors.black54,
+              color: Colors.black54, // 中灰色文字
             ),
           ),
           const SizedBox(height: 32),
@@ -428,7 +417,7 @@ class ColorThemePage extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDarkMode ? Colors.white30 : Colors.grey.shade300,
+                color: Colors.grey.shade400, // 浅灰色边框
                 width: 2,
               ),
             ),
