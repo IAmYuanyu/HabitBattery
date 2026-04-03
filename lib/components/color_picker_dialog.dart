@@ -38,84 +38,86 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
         ),
       ),
       backgroundColor: isDarkMode ? Color.fromRGBO(30, 30, 30, 1) : Colors.white,
-      content: SizedBox(
-        width: double.maxFinite,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // 颜色预览
-            Container(
-              width: 200,
-              height: 60,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: _generatePreviewColors(_selectedColor),
+      content: SingleChildScrollView(
+        child: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 颜色预览
+              Container(
+                width: 160,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: _generatePreviewColors(_selectedColor),
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDarkMode ? Colors.white30 : Colors.grey.shade300,
+                    width: 1,
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isDarkMode ? Colors.white30 : Colors.grey.shade300,
-                  width: 1,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  '主题预览',
-                  style: GoogleFonts.notoSansSc(
-                    color: _getContrastColor(_selectedColor),
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    shadows: [
-                      Shadow(
-                        blurRadius: 4,
-                        color: Colors.black.withAlpha(128),
-                        offset: const Offset(1, 1),
-                      ),
-                    ],
+                child: Center(
+                  child: Text(
+                    '主题预览',
+                    style: GoogleFonts.notoSansSc(
+                      color: _getContrastColor(_selectedColor),
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 4,
+                          color: Colors.black.withAlpha(128),
+                          offset: const Offset(1, 1),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
+              const SizedBox(height: 12),
 
-            // 预设颜色调色板
-            Text(
-              '预设颜色:',
-              style: GoogleFonts.notoSansSc(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDarkMode ? Colors.white : Colors.black87,
+              // 预设颜色调色板
+              Text(
+                '预设颜色:',
+                style: GoogleFonts.notoSansSc(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isDarkMode ? Colors.white : Colors.black87,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _buildPresetColors(),
-            ),
-
-            const SizedBox(height: 20),
-
-            // 自定义颜色选择器
-            Text(
-              '自定义颜色:',
-              style: GoogleFonts.notoSansSc(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDarkMode ? Colors.white : Colors.black87,
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: _buildPresetColors(),
               ),
-            ),
-            const SizedBox(height: 10),
-            ColorPicker(
-              color: _selectedColor,
-              onColorChanged: (color) {
-                setState(() {
-                  _selectedColor = color;
-                });
-              },
-            ),
-          ],
+
+              const SizedBox(height: 12),
+
+              // 自定义颜色选择器
+              Text(
+                '自定义颜色:',
+                style: GoogleFonts.notoSansSc(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: isDarkMode ? Colors.white : Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ColorPicker(
+                color: _selectedColor,
+                onColorChanged: (color) {
+                  setState(() {
+                    _selectedColor = color;
+                  });
+                },
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -229,7 +231,7 @@ class _ColorPickerState extends State<ColorPicker> {
       children: [
         // 颜色预览和十六进制输入
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200,
             borderRadius: BorderRadius.circular(12),
@@ -238,8 +240,8 @@ class _ColorPickerState extends State<ColorPicker> {
             children: [
               // 颜色预览方块
               Container(
-                width: 60,
-                height: 60,
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   color: _currentColor,
                   borderRadius: BorderRadius.circular(8),
@@ -249,7 +251,7 @@ class _ColorPickerState extends State<ColorPicker> {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,11 +301,11 @@ class _ColorPickerState extends State<ColorPicker> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
 
         // 预设颜色调色板（替代MaterialColorPicker）
         _buildPresetColors(),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
 
         // RGB滑块（用于微调）
         _buildSlider('红', _currentColor.red, 255, (value) {
@@ -361,10 +363,10 @@ class _ColorPickerState extends State<ColorPicker> {
             color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 6,
+          runSpacing: 6,
           children: [
             // 基础颜色
             _buildColorItem(Colors.red.shade400, '红'),
@@ -417,7 +419,7 @@ class _ColorPickerState extends State<ColorPicker> {
           Text(
             label,
             style: GoogleFonts.notoSansSc(
-              fontSize: 12,
+              fontSize: 11,
               color: Theme.of(context).brightness == Brightness.dark
                   ? Colors.white70
                   : Colors.black54,

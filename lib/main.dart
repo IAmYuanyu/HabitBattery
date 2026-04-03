@@ -223,10 +223,10 @@ class _BatteryPageState extends State<BatteryPage> {
                           // 电池显示区域 - 水平布局
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
-                              color: Color.fromRGBO(255, 255, 255, 0.1),
-                              borderRadius: BorderRadius.circular(20),
+                              color: Color.fromRGBO(255, 255, 255, 0.08),
+                              borderRadius: BorderRadius.circular(16.0),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -258,15 +258,15 @@ class _BatteryPageState extends State<BatteryPage> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
 
                           // 植物状态显示
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
-                              color: Color.fromRGBO(255, 255, 255, 0.1),
-                              borderRadius: BorderRadius.circular(20),
+                              color: Color.fromRGBO(255, 255, 255, 0.08),
+                              borderRadius: BorderRadius.circular(16.0),
                             ),
                             child: Column(
                               children: [
@@ -290,10 +290,10 @@ class _BatteryPageState extends State<BatteryPage> {
                           // 控制区域
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
-                              color: Color.fromRGBO(255, 255, 255, 0.1),
-                              borderRadius: BorderRadius.circular(20),
+                              color: Color.fromRGBO(255, 255, 255, 0.08),
+                              borderRadius: BorderRadius.circular(16.0),
                             ),
                             child: Column(
                               children: [
@@ -302,7 +302,7 @@ class _BatteryPageState extends State<BatteryPage> {
                                   onToggleMode: _toggleMode,
                                   batteryLevel: _model.batteryLevel,
                                 ),
-                                const SizedBox(height: 20),
+                                const SizedBox(height: 12),
 
                                 // 模式相关设置
                                 if (_model.isManualMode)
