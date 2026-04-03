@@ -199,22 +199,7 @@ class _BatteryPageState extends State<BatteryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Habit Battery',
-          style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: ColorSettings.baseColor,
-        elevation: 2,
-        foregroundColor: ColorSettings.textColor,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.palette),
-            onPressed: _showColorPicker,
-            tooltip: '自定义颜色',
-          ),
-        ],
-      ),
+      appBar: null, // 移除顶部AppBar
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -223,98 +208,115 @@ class _BatteryPageState extends State<BatteryPage> {
             colors: ColorSettings.gradientColors,
           ),
         ),
-        child: Column(
+        child: Stack(
           children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    children: [
-                      // 电池显示区域 - 水平布局
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Color.fromRGBO(255, 255, 255, 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '当前电量',
-                                    style: GoogleFonts.notoSansSc(
-                                      fontSize: 18,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    '${_model.batteryLevel.round()}%',
-                                    style: GoogleFonts.notoSansSc(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
+            // 主内容区域
+            Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        children: [
+                          // 电池显示区域 - 水平布局
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Color.fromRGBO(255, 255, 255, 0.1),
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                            BatteryWidget(level: _model.batteryLevel),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // 控制区域
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Color.fromRGBO(255, 255, 255, 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Column(
-                          children: [
-                            ModeToggleWidget(
-                              isManualMode: _model.isManualMode,
-                              onToggleMode: _toggleMode,
-                              batteryLevel: _model.batteryLevel,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '当前电量',
+                                        style: GoogleFonts.notoSansSc(
+                                          fontSize: 18,
+                                          color: Colors.white70,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '${_model.batteryLevel.round()}%',
+                                        style: GoogleFonts.notoSansSc(
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                BatteryWidget(level: _model.batteryLevel),
+                              ],
                             ),
-                            const SizedBox(height: 20),
+                          ),
+                          const SizedBox(height: 16),
 
-                            // 模式相关设置
-                            if (_model.isManualMode)
-                              ManualModeWidget(
-                                stepValue: _model.stepValue,
-                                stepController: _stepController,
-                                onIncrease: _increaseBattery,
-                                onDecrease: _decreaseBattery,
-                                onStepValueChanged: _updateStepValue,
-                              ),
+                          // 控制区域
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Color.fromRGBO(255, 255, 255, 0.1),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Column(
+                              children: [
+                                ModeToggleWidget(
+                                  isManualMode: _model.isManualMode,
+                                  onToggleMode: _toggleMode,
+                                  batteryLevel: _model.batteryLevel,
+                                ),
+                                const SizedBox(height: 20),
 
-                            if (!_model.isManualMode)
-                              AutoModeWidget(
-                                isAutoCharging: _model.isAutoCharging,
-                                targetTime: _model.targetTime,
-                                timeUnit: _model.timeUnit,
-                                timeController: _timeController,
-                                timeRemaining: _getTimeRemaining(),
-                                onToggleAutoCharging: _toggleAutoCharging,
-                                onTimeUnitChanged: _changeTimeUnit,
-                                onTargetTimeChanged: _updateTargetTime,
-                              ),
-                          ],
-                        ),
+                                // 模式相关设置
+                                if (_model.isManualMode)
+                                  ManualModeWidget(
+                                    stepValue: _model.stepValue,
+                                    stepController: _stepController,
+                                    onIncrease: _increaseBattery,
+                                    onDecrease: _decreaseBattery,
+                                    onStepValueChanged: _updateStepValue,
+                                  ),
+
+                                if (!_model.isManualMode)
+                                  AutoModeWidget(
+                                    isAutoCharging: _model.isAutoCharging,
+                                    targetTime: _model.targetTime,
+                                    timeUnit: _model.timeUnit,
+                                    timeController: _timeController,
+                                    timeRemaining: _getTimeRemaining(),
+                                    onToggleAutoCharging: _toggleAutoCharging,
+                                    onTimeUnitChanged: _changeTimeUnit,
+                                    onTargetTimeChanged: _updateTargetTime,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
+              ],
+            ),
+
+            // 右下角自定义颜色按钮
+            Positioned(
+              bottom: 16,
+              right: 16,
+              child: FloatingActionButton(
+                onPressed: _showColorPicker,
+                backgroundColor: ColorSettings.baseColor,
+                foregroundColor: ColorSettings.textColor,
+                child: const Icon(Icons.palette),
               ),
             ),
           ],
