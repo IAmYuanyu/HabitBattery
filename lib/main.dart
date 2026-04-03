@@ -11,6 +11,7 @@ import 'components/plant_widget.dart';
 import 'models/battery_model.dart';
 import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
+import 'utils/sound_manager.dart';
 
 void main() {
   runApp(const MyApp());
@@ -80,6 +81,7 @@ class _BatteryPageState extends State<BatteryPage> {
     _stepController.dispose();
     _timeController.dispose();
     _chargingTimer?.cancel();
+    SoundManager.dispose();
     super.dispose();
   }
 
@@ -90,9 +92,15 @@ class _BatteryPageState extends State<BatteryPage> {
   }
 
   void _increaseBattery() {
+    final newLevel = (_model.batteryLevel + _model.stepValue).clamp(0.0, 100.0);
     _updateModel(_model.copyWith(
-      batteryLevel: (_model.batteryLevel + _model.stepValue).clamp(0.0, 100.0),
+      batteryLevel: newLevel,
     ));
+
+    // 检查是否充满电并播放音效
+    if (newLevel >= 100.0) {
+      SoundManager.playFullChargeSound();
+    }
   }
 
   void _decreaseBattery() {
@@ -157,6 +165,11 @@ class _BatteryPageState extends State<BatteryPage> {
     ));
     _chargingStartTime = null;
     _initialBatteryLevel = 0.0;
+
+    // 检查是否充满电并播放音效
+    if (_model.batteryLevel >= 100.0) {
+      SoundManager.playFullChargeSound();
+    }
   }
 
   void _updateTargetTime(String value) {
