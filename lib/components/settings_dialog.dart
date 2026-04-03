@@ -187,7 +187,7 @@ class SettingsDialog extends StatelessWidget {
                         ),
                         ElevatedButton(
                           onPressed: () async {
-                            await AppSettings.resetSettings();
+                            await AppSettings.resetAllSettings();
                             if (context.mounted) {
                               Navigator.of(context).pop();
                               Navigator.of(context).pop();

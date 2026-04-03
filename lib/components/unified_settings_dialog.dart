@@ -33,13 +33,18 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
         'icon': Icons.palette,
         'content': ColorThemePage(onColorChanged: widget.onColorChanged),
       },
+      {
+        'title': '数据统计',
+        'icon': Icons.analytics,
+        'content': StatisticsPage(),
+      },
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white, // 柔和白色背景
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -52,69 +57,69 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
             Container(
               width: 160,
               decoration: BoxDecoration(
-                color: Colors.grey.shade50, // 浅灰色背景
+                color: Colors.grey.shade50,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(16),
                   bottomLeft: Radius.circular(16),
                 ),
               ),
               child: Column(
-                  children: [
-                    // 标题
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        '设置',
-                        style: GoogleFonts.notoSansSc(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87, // 深灰色文字
-                        ),
+                children: [
+                  // 标题
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      '设置',
+                      style: GoogleFonts.notoSansSc(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
                       ),
                     ),
-                    // 菜单项
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: _menuItems.length,
-                        itemBuilder: (context, index) {
-                          final item = _menuItems[index];
-                          return _buildMenuItem(
-                            title: item['title'],
-                            icon: item['icon'],
-                            isSelected: index == _selectedIndex,
-                            onTap: () {
-                              setState(() {
-                                _selectedIndex = index;
-                              });
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // 右侧内容区域
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(16),
-                      bottomRight: Radius.circular(16),
-                    ),
-                    color: Colors.white, // 柔和白色背景
                   ),
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _menuItems[_selectedIndex]['content'],
+                  // 菜单项
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: _menuItems.length,
+                      itemBuilder: (context, index) {
+                        final item = _menuItems[index];
+                        return _buildMenuItem(
+                          title: item['title'],
+                          icon: item['icon'],
+                          isSelected: index == _selectedIndex,
+                          onTap: () {
+                            setState(() {
+                              _selectedIndex = index;
+                            });
+                          },
+                        );
+                      },
                     ),
                   ),
+                ],
+              ),
+            ),
+            // 右侧内容区域
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    topRight: Radius.circular(16),
+                    bottomRight: Radius.circular(16),
+                  ),
+                  color: Colors.white,
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: _menuItems[_selectedIndex]['content'],
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
     );
   }
 
@@ -130,7 +135,7 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? Colors.grey.shade200 // 选中项浅灰色背景
+              ? Colors.grey.shade200
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
@@ -139,14 +144,14 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
             Icon(
               icon,
               size: 20,
-              color: Colors.black87, // 深灰色文字
+              color: Colors.black87,
             ),
             const SizedBox(width: 12),
             Text(
               title,
               style: GoogleFonts.notoSansSc(
                 fontSize: 16,
-                color: Colors.black87, // 深灰色文字
+                color: Colors.black87,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -171,7 +176,7 @@ class DataManagementPage extends StatelessWidget {
             style: GoogleFonts.notoSansSc(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.black87, // 深灰色文字
+              color: Colors.black87,
             ),
           ),
           const SizedBox(height: 16),
@@ -179,12 +184,11 @@ class DataManagementPage extends StatelessWidget {
             '管理应用数据和设置',
             style: GoogleFonts.notoSansSc(
               fontSize: 14,
-              color: Colors.black54, // 中灰色文字
+              color: Colors.black54,
             ),
           ),
           const SizedBox(height: 32),
 
-          // 导出设置按钮
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -225,7 +229,6 @@ class DataManagementPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // 导入设置按钮
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -299,7 +302,6 @@ class DataManagementPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // 自定义保存路径按钮
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -322,7 +324,6 @@ class DataManagementPage extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // 重置设置按钮
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -350,7 +351,7 @@ class DataManagementPage extends StatelessWidget {
                 );
 
                 if (result == true) {
-                  await AppSettings.resetSettings();
+                  await AppSettings.resetAllSettings();
                   if (context.mounted) {
                     Navigator.of(context).pop();
                     Navigator.pushReplacement(
@@ -397,7 +398,7 @@ class ColorThemePage extends StatelessWidget {
               style: GoogleFonts.notoSansSc(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.black87, // 深灰色文字
+                color: Colors.black87,
               ),
             ),
             const SizedBox(height: 16),
@@ -405,12 +406,11 @@ class ColorThemePage extends StatelessWidget {
               '自定义应用的主题颜色',
               style: GoogleFonts.notoSansSc(
                 fontSize: 14,
-                color: Colors.black54, // 中灰色文字
+                color: Colors.black54,
               ),
             ),
             const SizedBox(height: 32),
 
-            // 颜色预览
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -422,7 +422,7 @@ class ColorThemePage extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Colors.grey.shade400, // 浅灰色边框
+                  color: Colors.grey.shade400,
                   width: 2,
                 ),
               ),
@@ -456,7 +456,6 @@ class ColorThemePage extends StatelessWidget {
             ),
             const SizedBox(height: 32),
 
-            // 颜色选择按钮
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -488,5 +487,267 @@ class ColorThemePage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class StatisticsPage extends StatelessWidget {
+  const StatisticsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '数据统计',
+              style: GoogleFonts.notoSansSc(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              '查看应用的使用统计信息',
+              style: GoogleFonts.notoSansSc(
+                fontSize: 14,
+                color: Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 32),
+
+            FutureBuilder<Map<String, dynamic>>(
+              future: AppSettings.getStatistics(),
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  final stats = snapshot.data!;
+                  final increaseCount = stats['increaseCount'] ?? 0;
+                  final totalChargeTime = stats['totalChargeTime'] ?? 0.0;
+                  final totalChargeAmount = stats['totalChargeAmount'] ?? 0.0;
+
+                  return Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300, width: 1),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.add_circle,
+                              size: 40,
+                              color: Colors.blue.shade400,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '累计增加次数',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '$increaseCount 次',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue.shade600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '手动增加电量的总次数',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300, width: 1),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.timer,
+                              size: 40,
+                              color: Colors.blue.shade400,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '累计充电时间',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _formatTime(totalChargeTime),
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue.shade600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '自动充电的总时长',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.grey.shade300, width: 1),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.battery_charging_full,
+                              size: 40,
+                              color: Colors.blue.shade400,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '总充电量',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${totalChargeAmount.toStringAsFixed(1)}%',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.blue.shade600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '累计充电的总电量百分比',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text('重置统计数据', style: GoogleFonts.notoSansSc( color: Colors.white )),
+                                content: Text('这将清除所有统计数据，确定要继续吗？',
+                                    style: GoogleFonts.notoSansSc( color: Colors.white )),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context).pop(),
+                                    child: Text('取消', style: GoogleFonts.notoSansSc()),
+                                  ),
+                                  ElevatedButton(
+                                    onPressed: () async {
+                                      await AppSettings.resetAllSettings();
+                                      if (context.mounted) {
+                                        Navigator.of(context).pop();
+                                      }
+                                    },
+                                    child: Text('重置', style: GoogleFonts.notoSansSc()),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.orange,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          child: Text(
+                            '重置统计数据',
+                            style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return const Center(child: CircularProgressIndicator());
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatTime(double seconds) {
+    final hours = (seconds / 3600).floor();
+    final minutes = ((seconds % 3600) / 60).floor();
+    final remainingSeconds = (seconds % 60).floor();
+
+    if (hours > 0) {
+      return '$hours小时$minutes分钟$remainingSeconds秒';
+    } else if (minutes > 0) {
+      return '$minutes分钟$remainingSeconds秒';
+    } else {
+      return '$remainingSeconds秒';
+    }
   }
 }

@@ -14,6 +14,9 @@ class AppSettings {
   static const String _timeUnitKey = 'timeUnit';
   static const String _baseColorKey = 'baseColor';
   static const String _customSavePathKey = 'customSavePath';
+  static const String _increaseCountKey = 'increaseCount';
+  static const String _totalChargeTimeKey = 'totalChargeTime';
+  static const String _totalChargeAmountKey = 'totalChargeAmount';
 
   /// 获取自定义保存路径
   static Future<String?> getCustomSavePath() async {
@@ -106,6 +109,9 @@ class AppSettings {
       'targetTime': prefs.getDouble(_targetTimeKey) ?? 60.0,
       'timeUnit': prefs.getString(_timeUnitKey) ?? '秒',
       'baseColor': Color(prefs.getInt(_baseColorKey) ?? Colors.blue.shade300.toARGB32()),
+      'increaseCount': prefs.getInt(_increaseCountKey) ?? 0,
+      'totalChargeTime': prefs.getDouble(_totalChargeTimeKey) ?? 0.0,
+      'totalChargeAmount': prefs.getDouble(_totalChargeAmountKey) ?? 0.0,
     };
   }
 
@@ -152,9 +158,60 @@ class AppSettings {
     throw Exception('文件选择失败');
   }
 
-  /// 重置所有设置
-  static Future<void> resetSettings() async {
+  /// 记录电量增加
+  static Future<void> recordIncrease(double amount) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+    final currentCount = prefs.getInt(_increaseCountKey) ?? 0;
+    final currentAmount = prefs.getDouble(_totalChargeAmountKey) ?? 0.0;
+
+    await prefs.setInt(_increaseCountKey, currentCount + 1);
+    await prefs.setDouble(_totalChargeAmountKey, currentAmount + amount);
+  }
+
+  /// 记录充电时间
+  static Future<void> recordChargeTime(double seconds) async {
+    final prefs = await SharedPreferences.getInstance();
+    final currentTime = prefs.getDouble(_totalChargeTimeKey) ?? 0.0;
+
+    await prefs.setDouble(_totalChargeTimeKey, currentTime + seconds);
+  }
+
+  /// 获取统计数据
+  static Future<Map<String, dynamic>> getStatistics() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    return {
+      'increaseCount': prefs.getInt(_increaseCountKey) ?? 0,
+      'totalChargeTime': prefs.getDouble(_totalChargeTimeKey) ?? 0.0,
+      'totalChargeAmount': prefs.getDouble(_totalChargeAmountKey) ?? 0.0,
+    };
+  }
+
+  /// 重置统计数据
+  static Future<void> resetStatistics() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_increaseCountKey);
+    await prefs.remove(_totalChargeTimeKey);
+    await prefs.remove(_totalChargeAmountKey);
+  }
+
+  /// 重置所有设置（包括统计数据和基本设置）
+  static Future<void> resetAllSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // 重置基本设置
+    await prefs.remove(_batteryLevelKey);
+    await prefs.remove(_stepValueKey);
+    await prefs.remove(_isAutoChargingKey);
+    await prefs.remove(_isManualModeKey);
+    await prefs.remove(_targetTimeKey);
+    await prefs.remove(_timeUnitKey);
+    await prefs.remove(_baseColorKey);
+    await prefs.remove(_customSavePathKey);
+
+    // 重置统计数据
+    await prefs.remove(_increaseCountKey);
+    await prefs.remove(_totalChargeTimeKey);
+    await prefs.remove(_totalChargeAmountKey);
   }
 }

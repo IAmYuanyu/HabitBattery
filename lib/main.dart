@@ -142,9 +142,14 @@ class _BatteryPageState extends State<BatteryPage> {
 
   void _increaseBattery() {
     final newLevel = (_model.batteryLevel + _model.stepValue).clamp(0.0, 100.0);
+    final increaseAmount = newLevel - _model.batteryLevel;
+
     _updateModel(_model.copyWith(
       batteryLevel: newLevel,
     ));
+
+    // 记录电量增加
+    AppSettings.recordIncrease(increaseAmount);
 
     // 检查是否充满电并播放音效
     if (newLevel >= 100.0) {
@@ -204,6 +209,9 @@ class _BatteryPageState extends State<BatteryPage> {
       _updateModel(_model.copyWith(
         batteryLevel: (_model.batteryLevel + chargePerSecond).clamp(0.0, 100.0),
       ));
+
+      // 记录充电时间
+      AppSettings.recordChargeTime(1.0); // 每秒记录一次
     });
   }
 
