@@ -10,7 +10,6 @@ import 'components/color_picker_dialog.dart';
 import 'models/battery_model.dart';
 import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
-import 'window/floating_window_manager.dart';
 
 void main() {
   runApp(const MyApp());
@@ -67,20 +66,12 @@ class _BatteryPageState extends State<BatteryPage> {
   Timer? _chargingTimer;
   DateTime? _chargingStartTime;
   double _initialBatteryLevel = 0.0;
-  late FloatingWindowManager _windowManager;
 
   @override
   void initState() {
     super.initState();
     _stepController.text = _model.stepValue.toString();
     _timeController.text = _model.targetTime.toString();
-    _windowManager = FloatingWindowManager();
-
-    _windowManager.setBatteryModel(
-      _model,
-      _toggleAutoCharging,
-      _openMainWindow,
-    );
   }
 
   @override
@@ -88,7 +79,6 @@ class _BatteryPageState extends State<BatteryPage> {
     _stepController.dispose();
     _timeController.dispose();
     _chargingTimer?.cancel();
-    _windowManager.closeFloatingWindow();
     super.dispose();
   }
 
@@ -96,14 +86,6 @@ class _BatteryPageState extends State<BatteryPage> {
     setState(() {
       _model = newModel;
     });
-    _windowManager.setBatteryModel(
-      _model,
-      _toggleAutoCharging,
-      _openMainWindow,
-    );
-    if (_windowManager.isFloatingWindowOpen) {
-      _windowManager.updateFloatingWindow();
-    }
   }
 
   void _increaseBattery() {
@@ -214,15 +196,6 @@ class _BatteryPageState extends State<BatteryPage> {
     );
   }
 
-  void _openMainWindow() {
-    // 打开主窗口逻辑
-  }
-
-  void _toggleFloatingWindow() {
-    _windowManager.toggleFloatingWindow(context);
-    setState(() {});
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -250,121 +223,101 @@ class _BatteryPageState extends State<BatteryPage> {
             colors: ColorSettings.gradientColors,
           ),
         ),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                // 电池显示区域 - 水平布局
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Color.fromRGBO(255, 255, 255, 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '当前电量',
-                            style: GoogleFonts.notoSansSc(
-                              fontSize: 18,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${_model.batteryLevel.round()}%',
-                            style: GoogleFonts.notoSansSc(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                      BatteryWidget(level: _model.batteryLevel),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // 控制区域
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Color.fromRGBO(255, 255, 255, 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
-                      ModeToggleWidget(
-                        isManualMode: _model.isManualMode,
-                        onToggleMode: _toggleMode,
-                        batteryLevel: _model.batteryLevel,
-                      ),
-                      const SizedBox(height: 20),
-
-                      // 悬浮窗口控制
+                      // 电池显示区域 - 水平布局
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Color.fromRGBO(255, 255, 255, 0.05),
-                          borderRadius: BorderRadius.circular(12),
+                          color: Color.fromRGBO(255, 255, 255, 0.1),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              '悬浮窗口',
-                              style: GoogleFonts.notoSansSc(
-                                fontSize: 16,
-                                color: Colors.white70,
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '当前电量',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 18,
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '${_model.batteryLevel.round()}%',
+                                    style: GoogleFonts.notoSansSc(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Switch(
-                              value: _windowManager.isFloatingWindowOpen,
-                              onChanged: (value) => _toggleFloatingWindow(),
-                              activeThumbColor: ColorSettings.buttonColor,
-                            ),
+                            BatteryWidget(level: _model.batteryLevel),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
 
-                      // 模式相关设置
-                      if (_model.isManualMode)
-                        ManualModeWidget(
-                          stepValue: _model.stepValue,
-                          stepController: _stepController,
-                          onIncrease: _increaseBattery,
-                          onDecrease: _decreaseBattery,
-                          onStepValueChanged: _updateStepValue,
+                      // 控制区域
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Color.fromRGBO(255, 255, 255, 0.1),
+                          borderRadius: BorderRadius.circular(20),
                         ),
+                        child: Column(
+                          children: [
+                            ModeToggleWidget(
+                              isManualMode: _model.isManualMode,
+                              onToggleMode: _toggleMode,
+                              batteryLevel: _model.batteryLevel,
+                            ),
+                            const SizedBox(height: 20),
 
-                      if (!_model.isManualMode)
-                        AutoModeWidget(
-                          isAutoCharging: _model.isAutoCharging,
-                          targetTime: _model.targetTime,
-                          timeUnit: _model.timeUnit,
-                          timeController: _timeController,
-                          timeRemaining: _getTimeRemaining(),
-                          onToggleAutoCharging: _toggleAutoCharging,
-                          onTimeUnitChanged: _changeTimeUnit,
-                          onTargetTimeChanged: _updateTargetTime,
+                            // 模式相关设置
+                            if (_model.isManualMode)
+                              ManualModeWidget(
+                                stepValue: _model.stepValue,
+                                stepController: _stepController,
+                                onIncrease: _increaseBattery,
+                                onDecrease: _decreaseBattery,
+                                onStepValueChanged: _updateStepValue,
+                              ),
+
+                            if (!_model.isManualMode)
+                              AutoModeWidget(
+                                isAutoCharging: _model.isAutoCharging,
+                                targetTime: _model.targetTime,
+                                timeUnit: _model.timeUnit,
+                                timeController: _timeController,
+                                timeRemaining: _getTimeRemaining(),
+                                onToggleAutoCharging: _toggleAutoCharging,
+                                onTimeUnitChanged: _changeTimeUnit,
+                                onTargetTimeChanged: _updateTargetTime,
+                              ),
+                          ],
                         ),
+                      ),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -19,28 +19,34 @@ class ModeToggleWidget extends StatelessWidget {
     return Column(
       children: [
         // 模式切换
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min, // 改为min避免溢出
-          children: [
-            ElevatedButton(
-              onPressed: onToggleMode,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isManualMode ? Colors.blue : Colors.grey,
-                foregroundColor: Colors.white,
+        SizedBox(
+          width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Flexible(
+                child: ElevatedButton(
+                  onPressed: onToggleMode,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isManualMode ? ColorSettings.buttonColor : Colors.grey,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text('手动模式', style: GoogleFonts.notoSansSc()),
+                ),
               ),
-              child: Text('手动模式', style: GoogleFonts.notoSansSc()),
-            ),
-            const SizedBox(width: 20),
-            ElevatedButton(
-              onPressed: onToggleMode,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: !isManualMode ? Colors.blue : Colors.grey,
-                foregroundColor: Colors.white,
+              const SizedBox(width: 12),
+              Flexible(
+                child: ElevatedButton(
+                  onPressed: onToggleMode,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: !isManualMode ? ColorSettings.buttonColor : Colors.grey,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text('自动模式', style: GoogleFonts.notoSansSc()),
+                ),
               ),
-              child: Text('自动模式', style: GoogleFonts.notoSansSc()),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 20),
 
