@@ -74,9 +74,9 @@ class _BatteryPageState extends State<BatteryPage> {
   @override
   void initState() {
     super.initState();
-    _loadSavedSettings();
     _stepController.text = _model.stepValue.toString();
     _timeController.text = _model.targetTime.toString();
+    _loadSavedSettings();
   }
 
   // 加载保存的设置
@@ -93,6 +93,10 @@ class _BatteryPageState extends State<BatteryPage> {
           timeUnit: settings['timeUnit'],
         );
       });
+
+      // 更新控制器文本
+      _stepController.text = _model.stepValue.toString();
+      _timeController.text = _model.targetTime.toString();
 
       // 更新颜色设置
       ColorSettings.baseColor = settings['baseColor'];
