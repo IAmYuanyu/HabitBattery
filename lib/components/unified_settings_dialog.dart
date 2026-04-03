@@ -445,7 +445,7 @@ class ColorThemePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '电池电量: 50%',
+                    '电池电量: 0%',
                     style: GoogleFonts.notoSansSc(
                       fontSize: 14,
                       color: ColorSettings.textColor,

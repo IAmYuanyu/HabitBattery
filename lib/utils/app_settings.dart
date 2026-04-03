@@ -99,7 +99,7 @@ class AppSettings {
     final prefs = await SharedPreferences.getInstance();
 
     return {
-      'batteryLevel': prefs.getDouble(_batteryLevelKey) ?? 50.0,
+      'batteryLevel': prefs.getDouble(_batteryLevelKey) ?? 0.0,
       'stepValue': prefs.getDouble(_stepValueKey) ?? 1.0,
       'isAutoCharging': prefs.getBool(_isAutoChargingKey) ?? false,
       'isManualMode': prefs.getBool(_isManualModeKey) ?? true,
