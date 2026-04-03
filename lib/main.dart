@@ -8,9 +8,11 @@ import 'components/auto_mode_widget.dart';
 import 'components/mode_toggle_widget.dart';
 import 'components/color_picker_dialog.dart';
 import 'components/plant_widget.dart';
+import 'components/settings_dialog.dart';
 import 'models/battery_model.dart';
 import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
+import 'utils/app_settings.dart';
 import 'utils/sound_manager.dart';
 
 void main() {
@@ -72,8 +74,31 @@ class _BatteryPageState extends State<BatteryPage> {
   @override
   void initState() {
     super.initState();
+    _loadSavedSettings();
     _stepController.text = _model.stepValue.toString();
     _timeController.text = _model.targetTime.toString();
+  }
+
+  // 加载保存的设置
+  void _loadSavedSettings() async {
+    try {
+      final settings = await AppSettings.loadSettings();
+      setState(() {
+        _model = BatteryModel(
+          batteryLevel: settings['batteryLevel'],
+          stepValue: settings['stepValue'],
+          isAutoCharging: settings['isAutoCharging'],
+          isManualMode: settings['isManualMode'],
+          targetTime: settings['targetTime'],
+          timeUnit: settings['timeUnit'],
+        );
+      });
+
+      // 更新颜色设置
+      ColorSettings.baseColor = settings['baseColor'];
+    } catch (e) {
+      // 如果加载失败，使用默认设置
+    }
   }
 
   @override
@@ -89,6 +114,26 @@ class _BatteryPageState extends State<BatteryPage> {
     setState(() {
       _model = newModel;
     });
+
+    // 保存设置
+    _saveSettings();
+  }
+
+  // 保存设置
+  void _saveSettings() async {
+    try {
+      await AppSettings.saveSettings(
+        batteryLevel: _model.batteryLevel,
+        stepValue: _model.stepValue,
+        isAutoCharging: _model.isAutoCharging,
+        isManualMode: _model.isManualMode,
+        targetTime: _model.targetTime,
+        timeUnit: _model.timeUnit,
+        baseColor: ColorSettings.baseColor,
+      );
+    } catch (e) {
+      // 保存失败处理
+    }
   }
 
   void _increaseBattery() {
@@ -205,8 +250,16 @@ class _BatteryPageState extends State<BatteryPage> {
         onColorChanged: (color) {
           ColorSettings.baseColor = color;
           setState(() {});
+          _saveSettings(); // 保存颜色设置
         },
       ),
+    );
+  }
+
+  void _showSettingsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => const SettingsDialog(),
     );
   }
 
@@ -349,15 +402,32 @@ class _BatteryPageState extends State<BatteryPage> {
               ],
             ),
 
-            // 右下角自定义颜色按钮
+            // 右下角按钮组
             Positioned(
               bottom: 16,
               right: 16,
-              child: FloatingActionButton(
-                onPressed: _showColorPicker,
-                backgroundColor: ColorSettings.baseColor,
-                foregroundColor: ColorSettings.textColor,
-                child: const Icon(Icons.palette),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 数据管理按钮
+                  FloatingActionButton(
+                    onPressed: _showSettingsDialog,
+                    backgroundColor: ColorSettings.baseColor,
+                    foregroundColor: ColorSettings.textColor,
+                    mini: true,
+                    heroTag: 'settings_button',
+                    child: const Icon(Icons.settings),
+                  ),
+                  const SizedBox(height: 8),
+                  // 自定义颜色按钮
+                  FloatingActionButton(
+                    onPressed: _showColorPicker,
+                    backgroundColor: ColorSettings.baseColor,
+                    foregroundColor: ColorSettings.textColor,
+                    heroTag: 'color_button',
+                    child: const Icon(Icons.palette),
+                  ),
+                ],
               ),
             ),
           ],
