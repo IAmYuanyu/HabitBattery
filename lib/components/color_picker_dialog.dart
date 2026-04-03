@@ -26,8 +26,18 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
     return AlertDialog(
-      title: const Text('选择主题颜色'),
+      title: Text(
+        '选择主题颜色',
+        style: GoogleFonts.notoSansSc(
+          color: isDarkMode ? Colors.white : Colors.black87,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      backgroundColor: isDarkMode ? Color.fromRGBO(30, 30, 30, 1) : Colors.white,
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -44,6 +54,10 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                   colors: _generatePreviewColors(_selectedColor),
                 ),
                 borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isDarkMode ? Colors.white30 : Colors.grey.shade300,
+                  width: 1,
+                ),
               ),
               child: Center(
                 child: Text(
@@ -52,6 +66,13 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     color: _getContrastColor(_selectedColor),
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    shadows: [
+                      Shadow(
+                        blurRadius: 4,
+                        color: Colors.black.withAlpha(128),
+                        offset: const Offset(1, 1),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -59,6 +80,15 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
             const SizedBox(height: 20),
 
             // 预设颜色调色板
+            Text(
+              '预设颜色:',
+              style: GoogleFonts.notoSansSc(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: isDarkMode ? Colors.white : Colors.black87,
+              ),
+            ),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -70,7 +100,11 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
             // 自定义颜色选择器
             Text(
               '自定义颜色:',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: GoogleFonts.notoSansSc(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: isDarkMode ? Colors.white : Colors.black87,
+              ),
             ),
             const SizedBox(height: 10),
             ColorPicker(
@@ -87,14 +121,26 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: Text(
+            '取消',
+            style: GoogleFonts.notoSansSc(
+              color: isDarkMode ? Colors.white70 : Colors.black54,
+            ),
+          ),
         ),
         ElevatedButton(
           onPressed: () {
             widget.onColorChanged(_selectedColor);
             Navigator.of(context).pop();
           },
-          child: const Text('应用'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _selectedColor,
+            foregroundColor: _getContrastColor(_selectedColor),
+          ),
+          child: Text(
+            '应用',
+            style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
@@ -174,6 +220,9 @@ class _ColorPickerState extends State<ColorPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
     return Column(
       children: [
         // RGB滑块
@@ -215,10 +264,19 @@ class _ColorPickerState extends State<ColorPicker> {
   }
 
   Widget _buildSlider(String label, int value, int max, ValueChanged<double> onChanged) {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$label: $value', style: GoogleFonts.notoSansSc(fontSize: 14)),
+        Text(
+          '$label: $value',
+          style: GoogleFonts.notoSansSc(
+            fontSize: 14,
+            color: isDarkMode ? Colors.white : Colors.black87,
+          ),
+        ),
         Slider(
           value: value.toDouble(),
           min: 0,
