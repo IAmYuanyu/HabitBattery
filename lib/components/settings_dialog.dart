@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/utils/app_settings.dart';
 import '../models/color_settings.dart';
 import '../main.dart';
+import 'save_path_dialog.dart';
 
 class SettingsDialog extends StatelessWidget {
   const SettingsDialog({super.key});
@@ -145,6 +146,29 @@ class SettingsDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
+            // 自定义保存路径按钮
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => const SavePathDialog(),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorSettings.baseColor,
+                  foregroundColor: ColorSettings.textColor,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: Text(
+                  '自定义保存路径',
+                  style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
             // 重置设置按钮
             SizedBox(
               width: double.infinity,
@@ -153,9 +177,9 @@ class SettingsDialog extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: Text('重置设置', style: GoogleFonts.notoSansSc()),
+                      title: Text('重置设置', style: GoogleFonts.notoSansSc(color: Colors.white)),
                       content: Text('这将清除所有保存的设置并恢复默认值，确定要继续吗？',
-                          style: GoogleFonts.notoSansSc()),
+                          style: GoogleFonts.notoSansSc(color: Colors.white)),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.of(context).pop(),

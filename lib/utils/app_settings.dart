@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 class AppSettings {
   static const String _batteryLevelKey = 'batteryLevel';
@@ -12,6 +13,46 @@ class AppSettings {
   static const String _targetTimeKey = 'targetTime';
   static const String _timeUnitKey = 'timeUnit';
   static const String _baseColorKey = 'baseColor';
+  static const String _customSavePathKey = 'customSavePath';
+
+  /// 获取自定义保存路径
+  static Future<String?> getCustomSavePath() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_customSavePathKey);
+  }
+
+  /// 设置自定义保存路径
+  static Future<void> setCustomSavePath(String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_customSavePathKey, path);
+  }
+
+  /// 清除自定义保存路径（使用默认路径）
+  static Future<void> clearCustomSavePath() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_customSavePathKey);
+  }
+
+  /// 获取实际保存路径（优先使用自定义路径）
+  static Future<String> getActualSavePath() async {
+    final customPath = await getCustomSavePath();
+    if (customPath != null && customPath.isNotEmpty) {
+      // 确保目录存在
+      final dir = Directory(customPath);
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      return customPath;
+    }
+
+    // 使用默认路径
+    final directory = await getApplicationDocumentsDirectory();
+    final habitBatteryDir = Directory('${directory.path}/habit_battery');
+    if (!await habitBatteryDir.exists()) {
+      await habitBatteryDir.create(recursive: true);
+    }
+    return habitBatteryDir.path;
+  }
 
   /// 保存应用设置
   static Future<void> saveSettings({
@@ -32,6 +73,25 @@ class AppSettings {
     await prefs.setDouble(_targetTimeKey, targetTime);
     await prefs.setString(_timeUnitKey, timeUnit);
     await prefs.setInt(_baseColorKey, baseColor.toARGB32());
+
+    // 将设置同时保存到自定义路径的文件中（作为备份）
+    await _saveSettingsToFile();
+  }
+
+  /// 将设置保存到文件（备份功能）
+  static Future<void> _saveSettingsToFile() async {
+    try {
+      final settings = await loadSettings();
+      final savePath = await getActualSavePath();
+      final file = File('$savePath/settings_backup.json');
+
+      final exportSettings = Map<String, dynamic>.from(settings);
+      exportSettings['baseColor'] = settings['baseColor'].toARGB32();
+
+      await file.writeAsString(jsonEncode(exportSettings));
+    } catch (e) {
+      // 文件保存失败不影响主要功能
+    }
   }
 
   /// 加载应用设置

@@ -7,7 +7,7 @@ class BatteryModel {
   String timeUnit;
 
   BatteryModel({
-    this.batteryLevel = 50.0,
+    this.batteryLevel = 0.0,
     this.stepValue = 1.0,
     this.isAutoCharging = false,
     this.isManualMode = true,
