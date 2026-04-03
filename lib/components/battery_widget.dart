@@ -87,7 +87,7 @@ class BatteryWidget extends StatelessWidget {
 
           // 电池头 - 右侧
           Positioned(
-            right: 0,
+            left: 100,  // 从左侧定位，刚好在电池主体右侧
             top: 12,
             child: Container(
               width: 6,
