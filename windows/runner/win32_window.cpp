@@ -179,7 +179,7 @@ Win32Window::MessageHandler(HWND hwnd,
       // Handle minimum window size restriction
       MINMAXINFO* minmaxInfo = reinterpret_cast<MINMAXINFO*>(lparam);
       double scale_factor = GetDpiForWindow(hwnd) / 96.0;
-      minmaxInfo->ptMinTrackSize.x = static_cast<int>(400 * scale_factor);  // Minimum width 400px
+      minmaxInfo->ptMinTrackSize.x = static_cast<int>(500 * scale_factor);  // Minimum width 500px
       minmaxInfo->ptMinTrackSize.y = static_cast<int>(500 * scale_factor);  // Minimum height 500px
       return 0;
     }
