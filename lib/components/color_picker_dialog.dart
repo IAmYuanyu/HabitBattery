@@ -211,11 +211,13 @@ class ColorPicker extends StatefulWidget {
 
 class _ColorPickerState extends State<ColorPicker> {
   late Color _currentColor;
+  late String _hexValue;
 
   @override
   void initState() {
     super.initState();
     _currentColor = widget.color;
+    _hexValue = _colorToHex(_currentColor);
   }
 
   @override
@@ -225,41 +227,204 @@ class _ColorPickerState extends State<ColorPicker> {
 
     return Column(
       children: [
-        // RGB滑块
-        _buildSlider('红', _getValidValue(_currentColor.red * 255.0), 255, (value) {
+        // 颜色预览和十六进制输入
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              // 颜色预览方块
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: _currentColor,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDarkMode ? Colors.white30 : Colors.grey.shade400,
+                    width: 2,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '十六进制:',
+                      style: GoogleFonts.notoSansSc(
+                        fontSize: 14,
+                        color: isDarkMode ? Colors.white70 : Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    TextField(
+                      controller: TextEditingController(text: _hexValue),
+                      style: GoogleFonts.notoSansSc(
+                        fontSize: 16,
+                        color: isDarkMode ? Colors.white : Colors.black87,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: '#RRGGBB',
+                        hintStyle: GoogleFonts.notoSansSc(
+                          color: isDarkMode ? Colors.white30 : Colors.grey.shade500,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(
+                            color: isDarkMode ? Colors.white30 : Colors.grey.shade400,
+                          ),
+                        ),
+                      ),
+                      onChanged: (value) {
+                        if (value.startsWith('#') && value.length == 7) {
+                          final color = _hexToColor(value);
+                          if (color != null) {
+                            setState(() {
+                              _currentColor = color;
+                              _hexValue = value;
+                            });
+                            widget.onColorChanged(_currentColor);
+                          }
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // 预设颜色调色板（替代MaterialColorPicker）
+        _buildPresetColors(),
+        const SizedBox(height: 20),
+
+        // RGB滑块（用于微调）
+        _buildSlider('红', _currentColor.red, 255, (value) {
           setState(() {
             _currentColor = Color.fromARGB(
-              _getValidValue(_currentColor.alpha * 255.0),
-              _getValidValue(value),
-              _getValidValue(_currentColor.green * 255.0),
-              _getValidValue(_currentColor.blue * 255.0),
+              _currentColor.alpha,
+              value.round(),
+              _currentColor.green,
+              _currentColor.blue,
             );
+            _hexValue = _colorToHex(_currentColor);
           });
           widget.onColorChanged(_currentColor);
         }),
-        _buildSlider('绿', _getValidValue(_currentColor.green * 255.0), 255, (value) {
+        _buildSlider('绿', _currentColor.green, 255, (value) {
           setState(() {
             _currentColor = Color.fromARGB(
-              _getValidValue(_currentColor.alpha * 255.0),
-              _getValidValue(_currentColor.red * 255.0),
-              _getValidValue(value),
-              _getValidValue(_currentColor.blue * 255.0),
+              _currentColor.alpha,
+              _currentColor.red,
+              value.round(),
+              _currentColor.blue,
             );
+            _hexValue = _colorToHex(_currentColor);
           });
           widget.onColorChanged(_currentColor);
         }),
-        _buildSlider('蓝', _getValidValue(_currentColor.blue * 255.0), 255, (value) {
+        _buildSlider('蓝', _currentColor.blue, 255, (value) {
           setState(() {
             _currentColor = Color.fromARGB(
-              _getValidValue(_currentColor.alpha * 255.0),
-              _getValidValue(_currentColor.red * 255.0),
-              _getValidValue(_currentColor.green * 255.0),
-              _getValidValue(value),
+              _currentColor.alpha,
+              _currentColor.red,
+              _currentColor.green,
+              value.round(),
             );
+            _hexValue = _colorToHex(_currentColor);
           });
           widget.onColorChanged(_currentColor);
         }),
       ],
+    );
+  }
+
+  Widget _buildPresetColors() {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '预设颜色:',
+          style: GoogleFonts.notoSansSc(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: isDarkMode ? Colors.white : Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            // 基础颜色
+            _buildColorItem(Colors.red.shade400, '红'),
+            _buildColorItem(Colors.orange.shade400, '橙'),
+            _buildColorItem(Colors.yellow.shade400, '黄'),
+            _buildColorItem(Colors.green.shade400, '绿'),
+            _buildColorItem(Colors.blue.shade400, '蓝'),
+            _buildColorItem(Colors.purple.shade400, '紫'),
+            _buildColorItem(Colors.pink.shade400, '粉'),
+            _buildColorItem(Colors.teal.shade400, '青'),
+
+            // 更多常用颜色
+            _buildColorItem(Colors.red.shade700, '深红'),
+            _buildColorItem(Colors.green.shade700, '深绿'),
+            _buildColorItem(Colors.blue.shade700, '深蓝'),
+            _buildColorItem(Colors.purple.shade700, '深紫'),
+            _buildColorItem(Colors.grey.shade400, '灰'),
+            _buildColorItem(Colors.black, '黑'),
+            _buildColorItem(Colors.white, '白'),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildColorItem(Color color, String label) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _currentColor = color;
+          _hexValue = _colorToHex(color);
+        });
+        widget.onColorChanged(color);
+      },
+      child: Column(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: _currentColor == color ? Colors.white : Colors.transparent,
+                width: _currentColor == color ? 3 : 1,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: GoogleFonts.notoSansSc(
+              fontSize: 12,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white70
+                  : Colors.black54,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -281,14 +446,28 @@ class _ColorPickerState extends State<ColorPicker> {
           value: value.toDouble(),
           min: 0,
           max: max.toDouble(),
+          divisions: 255,
           onChanged: onChanged,
         ),
       ],
     );
   }
 
-  // 确保值在有效范围内
-  int _getValidValue(double value) {
-    return value.round().clamp(0, 255);
+  String _colorToHex(Color color) {
+    return '#${color.red.toRadixString(16).padLeft(2, '0')}'
+        '${color.green.toRadixString(16).padLeft(2, '0')}'
+        '${color.blue.toRadixString(16).padLeft(2, '0')}';
+  }
+
+  Color? _hexToColor(String hex) {
+    try {
+      hex = hex.replaceFirst('#', '');
+      if (hex.length == 6) {
+        return Color(int.parse('0xFF$hex'));
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
   }
 }
