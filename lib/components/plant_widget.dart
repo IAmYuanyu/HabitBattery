@@ -22,6 +22,8 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
       duration: const Duration(seconds: 2),
       vsync: this,
     );
+    // 初始化时设置动画进度与当前电量同步
+    _animationController.value = widget.batteryLevel / 100.0;
   }
 
   @override
@@ -34,8 +36,14 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
   void didUpdateWidget(PlantWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // 更新动画进度
-    _animationController.value = widget.batteryLevel / 100.0;
+    // 平滑过渡动画进度
+    if (widget.batteryLevel != oldWidget.batteryLevel) {
+      _animationController.animateTo(
+        widget.batteryLevel / 100.0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
 
     // 检查是否刚达到100%电量
     if (widget.batteryLevel >= 100 && oldWidget.batteryLevel < 100 && !_hasReached100) {
@@ -88,12 +96,18 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
           ),
         ),
 
-        // 庆祝动画（透明背景，覆盖在植物上方）
+        // 庆祝动画（透明背景，放在植物旁边）
         if (_showCelebration)
-          Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/cheer/KaShing Cheer.json',
-              fit: BoxFit.contain,
+          Positioned(
+            right: 0,
+            top: 0,
+            child: SizedBox(
+              width: 120,
+              height: 120,
+              child: Lottie.asset(
+                'assets/animations/cheer/KaShing Cheer.json',
+                fit: BoxFit.contain,
+              ),
             ),
           ),
       ],
