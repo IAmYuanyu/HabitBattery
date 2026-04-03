@@ -96,20 +96,35 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
           ),
         ),
 
-        // 庆祝动画（透明背景，放在植物旁边）
-        if (_showCelebration)
+        // 庆祝动画（透明背景，左右对称）
+        if (_showCelebration) ...[
+          // 左侧庆祝动画
           Positioned(
-            right: 0,
+            left: 50,
             top: 0,
             child: SizedBox(
               width: 120,
               height: 120,
               child: Lottie.asset(
-                'assets/animations/cheer/KaShing Cheer.json',
+                'assets/animations/cheer/confetti on transparent background.json',
                 fit: BoxFit.contain,
               ),
             ),
           ),
+          // 右侧庆祝动画
+          Positioned(
+            right: 50,
+            top: 0,
+            child: SizedBox(
+              width: 120,
+              height: 120,
+              child: Lottie.asset(
+                'assets/animations/cheer/confetti on transparent background.json',
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
