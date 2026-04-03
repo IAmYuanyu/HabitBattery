@@ -7,6 +7,7 @@ import 'components/manual_mode_widget.dart';
 import 'components/auto_mode_widget.dart';
 import 'components/mode_toggle_widget.dart';
 import 'components/color_picker_dialog.dart';
+import 'components/plant_widget.dart';
 import 'models/battery_model.dart';
 import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
@@ -254,6 +255,33 @@ class _BatteryPageState extends State<BatteryPage> {
                                   ),
                                 ),
                                 BatteryWidget(level: _model.batteryLevel),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // 植物状态显示
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Color.fromRGBO(255, 255, 255, 0.1),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  '植物状态',
+                                  style: GoogleFonts.notoSansSc(
+                                    fontSize: 16,
+                                    color: Colors.white70,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Center(
+                                  child: PlantWidget(batteryLevel: _model.batteryLevel),
+                                ),
                               ],
                             ),
                           ),
