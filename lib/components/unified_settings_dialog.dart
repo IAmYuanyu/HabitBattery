@@ -44,13 +44,13 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
         borderRadius: BorderRadius.circular(16),
       ),
       child: SizedBox(
-        width: 700,
-        height: 500,
+        width: MediaQuery.of(context).size.width.clamp(400, 700),
+        height: MediaQuery.of(context).size.height.clamp(400, 600),
         child: Row(
           children: [
             // 左侧菜单栏
             Container(
-              width: 200,
+              width: 160,
               decoration: BoxDecoration(
                 color: Colors.grey.shade50, // 浅灰色背景
                 borderRadius: const BorderRadius.only(
@@ -59,57 +59,62 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
                 ),
               ),
               child: Column(
-                children: [
-                  // 标题
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    child: Text(
-                      '设置',
-                      style: GoogleFonts.notoSansSc(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87, // 深灰色文字
+                  children: [
+                    // 标题
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        '设置',
+                        style: GoogleFonts.notoSansSc(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87, // 深灰色文字
+                        ),
                       ),
                     ),
+                    // 菜单项
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: _menuItems.length,
+                        itemBuilder: (context, index) {
+                          final item = _menuItems[index];
+                          return _buildMenuItem(
+                            title: item['title'],
+                            icon: item['icon'],
+                            isSelected: index == _selectedIndex,
+                            onTap: () {
+                              setState(() {
+                                _selectedIndex = index;
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // 右侧内容区域
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(16),
+                      bottomRight: Radius.circular(16),
+                    ),
+                    color: Colors.white, // 柔和白色背景
                   ),
-                  // 菜单项
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: _menuItems.length,
-                      itemBuilder: (context, index) {
-                        final item = _menuItems[index];
-                        return _buildMenuItem(
-                          title: item['title'],
-                          icon: item['icon'],
-                          isSelected: index == _selectedIndex,
-                          onTap: () {
-                            setState(() {
-                              _selectedIndex = index;
-                            });
-                          },
-                        );
-                      },
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: _menuItems[_selectedIndex]['content'],
                     ),
                   ),
-                ],
-              ),
-            ),
-            // 右侧内容区域
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.only(
-                    topRight: Radius.circular(16),
-                    bottomRight: Radius.circular(16),
-                  ),
-                  color: Colors.white, // 柔和白色背景
                 ),
-                child: _menuItems[_selectedIndex]['content'],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
     );
   }
 
@@ -157,8 +162,7 @@ class DataManagementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -382,104 +386,106 @@ class ColorThemePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '颜色主题',
-            style: GoogleFonts.notoSansSc(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87, // 深灰色文字
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '颜色主题',
+              style: GoogleFonts.notoSansSc(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87, // 深灰色文字
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '自定义应用的主题颜色',
-            style: GoogleFonts.notoSansSc(
-              fontSize: 14,
-              color: Colors.black54, // 中灰色文字
+            const SizedBox(height: 16),
+            Text(
+              '自定义应用的主题颜色',
+              style: GoogleFonts.notoSansSc(
+                fontSize: 14,
+                color: Colors.black54, // 中灰色文字
+              ),
             ),
-          ),
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // 颜色预览
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: ColorSettings.gradientColors,
+            // 颜色预览
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: ColorSettings.gradientColors,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Colors.grey.shade400, // 浅灰色边框
+                  width: 2,
+                ),
               ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.grey.shade400, // 浅灰色边框
-                width: 2,
+              child: Column(
+                children: [
+                  Text(
+                    '当前主题预览',
+                    style: GoogleFonts.notoSansSc(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: ColorSettings.textColor,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 4,
+                          color: Colors.black.withAlpha(128),
+                          offset: const Offset(1, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '电池电量: 50%',
+                    style: GoogleFonts.notoSansSc(
+                      fontSize: 14,
+                      color: ColorSettings.textColor,
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Column(
-              children: [
-                Text(
-                  '当前主题预览',
-                  style: GoogleFonts.notoSansSc(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: ColorSettings.textColor,
-                    shadows: [
-                      Shadow(
-                        blurRadius: 4,
-                        color: Colors.black.withAlpha(128),
-                        offset: const Offset(1, 1),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  '电池电量: 50%',
-                  style: GoogleFonts.notoSansSc(
-                    fontSize: 14,
-                    color: ColorSettings.textColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // 颜色选择按钮
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => ColorPickerDialog(
-                    initialColor: ColorSettings.baseColor,
-                    onColorChanged: (color) {
-                      ColorSettings.baseColor = color;
-                      onColorChanged();
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ColorSettings.baseColor,
-                foregroundColor: ColorSettings.textColor,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              child: Text(
-                '选择颜色',
-                style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+            // 颜色选择按钮
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => ColorPickerDialog(
+                      initialColor: ColorSettings.baseColor,
+                      onColorChanged: (color) {
+                        ColorSettings.baseColor = color;
+                        onColorChanged();
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorSettings.baseColor,
+                  foregroundColor: ColorSettings.textColor,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+                child: Text(
+                  '选择颜色',
+                  style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
