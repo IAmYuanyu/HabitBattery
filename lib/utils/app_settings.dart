@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
 
 class AppSettings {
   static const String _batteryLevelKey = 'batteryLevel';
@@ -48,9 +47,9 @@ class AppSettings {
       return customPath;
     }
 
-    // 使用默认路径
-    final directory = await getApplicationDocumentsDirectory();
-    final habitBatteryDir = Directory('${directory.path}/habit_battery');
+    // 使用默认路径 - 指定C盘路径
+    final cDrivePath = 'C:\\Users\\${Platform.environment['USERNAME']}\\Documents\\habit_battery';
+    final habitBatteryDir = Directory(cDrivePath);
     if (!await habitBatteryDir.exists()) {
       await habitBatteryDir.create(recursive: true);
     }

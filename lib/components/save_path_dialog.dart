@@ -58,12 +58,6 @@ class SavePathDialog extends StatelessWidget {
                   if (selectedPath != null) {
                     await AppSettings.setCustomSavePath(selectedPath);
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('自定义保存路径已设置为: $selectedPath'),
-                          duration: const Duration(seconds: 3),
-                        ),
-                      );
                       Navigator.of(context).pop();
                     }
                   }
@@ -86,12 +80,6 @@ class SavePathDialog extends StatelessWidget {
                 onPressed: () async {
                   await AppSettings.clearCustomSavePath();
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('已恢复默认保存路径'),
-                        duration: const Duration(seconds: 3),
-                      ),
-                    );
                     Navigator.of(context).pop();
                   }
                 },
