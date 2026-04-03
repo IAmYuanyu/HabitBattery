@@ -8,7 +8,7 @@ import 'components/auto_mode_widget.dart';
 import 'components/mode_toggle_widget.dart';
 import 'components/color_picker_dialog.dart';
 import 'components/plant_widget.dart';
-import 'components/settings_dialog.dart';
+import 'components/unified_settings_dialog.dart';
 import 'models/battery_model.dart';
 import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
@@ -263,7 +263,12 @@ class _BatteryPageState extends State<BatteryPage> {
   void _showSettingsDialog() {
     showDialog(
       context: context,
-      builder: (context) => const SettingsDialog(),
+      builder: (context) => UnifiedSettingsDialog(
+        onColorChanged: () {
+          setState(() {});
+          _saveSettings();
+        },
+      ),
     );
   }
 
@@ -410,28 +415,12 @@ class _BatteryPageState extends State<BatteryPage> {
             Positioned(
               bottom: 16,
               right: 16,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 数据管理按钮
-                  FloatingActionButton(
-                    onPressed: _showSettingsDialog,
-                    backgroundColor: ColorSettings.baseColor,
-                    foregroundColor: ColorSettings.textColor,
-                    mini: true,
-                    heroTag: 'settings_button',
-                    child: const Icon(Icons.settings),
-                  ),
-                  const SizedBox(height: 8),
-                  // 自定义颜色按钮
-                  FloatingActionButton(
-                    onPressed: _showColorPicker,
-                    backgroundColor: ColorSettings.baseColor,
-                    foregroundColor: ColorSettings.textColor,
-                    heroTag: 'color_button',
-                    child: const Icon(Icons.palette),
-                  ),
-                ],
+              child: FloatingActionButton(
+                onPressed: _showSettingsDialog,
+                backgroundColor: ColorSettings.baseColor,
+                foregroundColor: ColorSettings.textColor,
+                heroTag: 'settings_button',
+                child: const Icon(Icons.settings),
               ),
             ),
           ],

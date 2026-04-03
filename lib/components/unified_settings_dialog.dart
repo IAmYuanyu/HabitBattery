@@ -1,0 +1,497 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:habit_battery/utils/app_settings.dart';
+import '../models/color_settings.dart';
+import '../main.dart';
+import 'save_path_dialog.dart';
+import 'color_picker_dialog.dart';
+
+class UnifiedSettingsDialog extends StatefulWidget {
+  final VoidCallback onColorChanged;
+
+  const UnifiedSettingsDialog({super.key, required this.onColorChanged});
+
+  @override
+  State<UnifiedSettingsDialog> createState() => _UnifiedSettingsDialogState();
+}
+
+class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
+  int _selectedIndex = 0;
+  late List<Map<String, dynamic>> _menuItems;
+
+  @override
+  void initState() {
+    super.initState();
+    _menuItems = [
+      {
+        'title': '数据管理',
+        'icon': Icons.storage,
+        'content': DataManagementPage(),
+      },
+      {
+        'title': '颜色主题',
+        'icon': Icons.palette,
+        'content': ColorThemePage(onColorChanged: widget.onColorChanged),
+      },
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
+    return Dialog(
+      backgroundColor: isDarkMode ? Color.fromRGBO(40, 40, 40, 1) : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: SizedBox(
+        width: 700,
+        height: 500,
+        child: Row(
+          children: [
+            // 左侧菜单栏
+            Container(
+              width: 200,
+              decoration: BoxDecoration(
+                color: isDarkMode ? Color.fromRGBO(50, 50, 50, 1) : Colors.grey.shade100,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
+                ),
+              ),
+              child: Column(
+                children: [
+                  // 标题
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      '设置',
+                      style: GoogleFonts.notoSansSc(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: isDarkMode ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                  // 菜单项
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: _menuItems.length,
+                      itemBuilder: (context, index) {
+                        final item = _menuItems[index];
+                        return _buildMenuItem(
+                          title: item['title'],
+                          icon: item['icon'],
+                          isSelected: index == _selectedIndex,
+                          onTap: () {
+                            setState(() {
+                              _selectedIndex = index;
+                            });
+                          },
+                          isDarkMode: isDarkMode,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // 右侧内容区域
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    topRight: Radius.circular(16),
+                    bottomRight: Radius.circular(16),
+                  ),
+                  color: isDarkMode ? Color.fromRGBO(30, 30, 30, 1) : Colors.white,
+                ),
+                child: _menuItems[_selectedIndex]['content'],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuItem({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required bool isDarkMode,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDarkMode ? Color.fromRGBO(70, 70, 70, 1) : Colors.grey.shade300)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: isDarkMode ? Colors.white : Colors.black87,
+            ),
+            const SizedBox(width: 12),
+            Text(
+              title,
+              style: GoogleFonts.notoSansSc(
+                fontSize: 16,
+                color: isDarkMode ? Colors.white : Colors.black87,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class DataManagementPage extends StatelessWidget {
+  const DataManagementPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '数据管理',
+            style: GoogleFonts.notoSansSc(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? Colors.white : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '管理应用数据和设置',
+            style: GoogleFonts.notoSansSc(
+              fontSize: 14,
+              color: isDarkMode ? Colors.white70 : Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // 导出设置按钮
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () async {
+                try {
+                  final settings = await AppSettings.loadSettings();
+                  final filePath = await AppSettings.exportSettings(settings);
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('设置已导出到: $filePath'),
+                        duration: const Duration(seconds: 3),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('导出失败: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ColorSettings.baseColor,
+                foregroundColor: ColorSettings.textColor,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                '导出设置',
+                style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 导入设置按钮
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () async {
+                try {
+                  final settings = await AppSettings.importSettings();
+
+                  if (!context.mounted) return;
+
+                  showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text('确认导入', style: GoogleFonts.notoSansSc()),
+                      content: Text('这将覆盖当前所有设置，确定要继续吗？',
+                          style: GoogleFonts.notoSansSc()),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text('取消', style: GoogleFonts.notoSansSc()),
+                        ),
+                        ElevatedButton(
+                          onPressed: () async {
+                            if (!context.mounted) return;
+                            await AppSettings.saveSettings(
+                              batteryLevel: settings['batteryLevel'],
+                              stepValue: settings['stepValue'],
+                              isAutoCharging: settings['isAutoCharging'],
+                              isManualMode: settings['isManualMode'],
+                              targetTime: settings['targetTime'],
+                              timeUnit: settings['timeUnit'],
+                              baseColor: settings['baseColor'],
+                            );
+
+                            Navigator.of(context).pop();
+                            Navigator.of(context).pop();
+
+                            if (!context.mounted) return;
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const MyApp(),
+                              ),
+                            );
+                          },
+                          child: Text('确定', style: GoogleFonts.notoSansSc()),
+                        ),
+                      ],
+                    ),
+                  );
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('导入失败: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ColorSettings.baseColor,
+                foregroundColor: ColorSettings.textColor,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                '导入设置',
+                style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 自定义保存路径按钮
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const SavePathDialog(),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ColorSettings.baseColor,
+                foregroundColor: ColorSettings.textColor,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                '自定义保存路径',
+                style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 重置设置按钮
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () async {
+                final result = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text('重置设置', style: GoogleFonts.notoSansSc(color: Colors.white)),
+                    content: Text('这将清除所有保存的设置并恢复默认值，确定要继续吗？',
+                        style: GoogleFonts.notoSansSc(color: Colors.white)),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        child: Text('取消', style: GoogleFonts.notoSansSc()),
+                      ),
+                      ElevatedButton(
+                        onPressed: () => Navigator.of(context).pop(true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                        ),
+                        child: Text('重置', style: GoogleFonts.notoSansSc()),
+                      ),
+                    ],
+                  ),
+                );
+
+                if (result == true) {
+                  await AppSettings.resetSettings();
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const MyApp(),
+                      ),
+                    );
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                '重置所有设置',
+                style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ColorThemePage extends StatelessWidget {
+  final VoidCallback onColorChanged;
+
+  const ColorThemePage({super.key, required this.onColorChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final isDarkMode = brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '颜色主题',
+            style: GoogleFonts.notoSansSc(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? Colors.white : Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '自定义应用的主题颜色',
+            style: GoogleFonts.notoSansSc(
+              fontSize: 14,
+              color: isDarkMode ? Colors.white70 : Colors.black54,
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // 颜色预览
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: ColorSettings.gradientColors,
+              ),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDarkMode ? Colors.white30 : Colors.grey.shade300,
+                width: 2,
+              ),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  '当前主题预览',
+                  style: GoogleFonts.notoSansSc(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: ColorSettings.textColor,
+                    shadows: [
+                      Shadow(
+                        blurRadius: 4,
+                        color: Colors.black.withAlpha(128),
+                        offset: const Offset(1, 1),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '电池电量: 50%',
+                  style: GoogleFonts.notoSansSc(
+                    fontSize: 14,
+                    color: ColorSettings.textColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // 颜色选择按钮
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => ColorPickerDialog(
+                    initialColor: ColorSettings.baseColor,
+                    onColorChanged: (color) {
+                      ColorSettings.baseColor = color;
+                      onColorChanged();
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ColorSettings.baseColor,
+                foregroundColor: ColorSettings.textColor,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: Text(
+                '选择颜色',
+                style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
