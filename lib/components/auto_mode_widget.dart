@@ -30,14 +30,14 @@ class AutoModeWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 标题
-        Text(
-          '自动模式',
-          style: GoogleFonts.notoSansSc(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
+        // Text(
+        //   '自动模式',
+        //   style: GoogleFonts.notoSansSc(
+        //     fontSize: 18,
+        //     fontWeight: FontWeight.bold,
+        //     color: Colors.white,
+        //   ),
+        // ),
         const SizedBox(height: 16),
 
         // 目标时间设置

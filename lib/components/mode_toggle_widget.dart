@@ -51,15 +51,15 @@ class ModeToggleWidget extends StatelessWidget {
         const SizedBox(height: 20),
 
         // 充电进度信息（仅在自动充电时显示）
-        if (!isManualMode)
-          Column(
-            children: [
-              Text(
-                '当前电量: ${batteryLevel.toStringAsFixed(1)}%',
-                style: GoogleFonts.notoSansSc(fontSize: 14, color: ColorSettings.textColor),
-              ),
-            ],
-          ),
+        // if (!isManualMode)
+        //   Column(
+        //     children: [
+        //       Text(
+        //         '当前电量: ${batteryLevel.toStringAsFixed(1)}%',
+        //         style: GoogleFonts.notoSansSc(fontSize: 14, color: ColorSettings.textColor),
+        //       ),
+        //     ],
+        //   ),
       ],
     );
   }
