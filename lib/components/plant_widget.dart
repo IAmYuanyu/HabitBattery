@@ -146,7 +146,7 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
     if (widget.batteryLevel >= 80) return '充满活力 🌟';
     if (widget.batteryLevel >= 60) return '健康成长 🌱';
     if (widget.batteryLevel >= 40) return '状态良好 🌿';
-    if (widget.batteryLevel >= 20) return '需要充电 🍂';
-    return '急需充电 🥀';
+    if (widget.batteryLevel >= 20) return '需要阳光 🍂';
+    return '急需阳光 🥀';
   }
 }
