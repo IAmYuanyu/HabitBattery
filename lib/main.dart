@@ -112,19 +112,45 @@ class _BatteryPageState extends State<BatteryPage> {
 
       // 检查是否有时间差，更新太阳和植物状态
       final lastAppCloseTime = settings['lastAppCloseTime'];
+      var crossedDay = false;
       if (lastAppCloseTime != null) {
-        final timeElapsed = DateTime.now().difference(
-          DateTime.fromMillisecondsSinceEpoch(lastAppCloseTime),
-        );
-        print('时间差: ${timeElapsed.inHours}小时 ${timeElapsed.inMinutes % 60}分钟 (总分钟: ${timeElapsed.inMinutes})');
-        if (timeElapsed.inSeconds > 0) {
-          print('执行状态更新');
-          _updateSunAndPlantState(timeElapsed);
+        final lastCloseTime = DateTime.fromMillisecondsSinceEpoch(lastAppCloseTime);
+        final now = DateTime.now();
+        final resetCount = _sunModel.calculateResetCount(now, lastCloseTime);
+
+        if (resetCount <= 0) {
+          final timeElapsed = now.difference(lastCloseTime);
+          print('时间差: ${timeElapsed.inHours}小时 ${timeElapsed.inMinutes % 60}分钟 (总分钟: ${timeElapsed.inMinutes})');
+          if (timeElapsed.inSeconds > 0) {
+            print('执行状态更新');
+            _updateSunAndPlantState(timeElapsed);
+          }
+        } else {
+          crossedDay = true;
+          final firstMidnight = DateTime(lastCloseTime.year, lastCloseTime.month, lastCloseTime.day)
+              .add(const Duration(days: 1));
+          final preMidnightElapsed = firstMidnight.difference(lastCloseTime);
+          if (preMidnightElapsed.inSeconds > 0) {
+            _updateSunAndPlantState(preMidnightElapsed);
+          }
+
+          setState(() {
+            _model = _model.copyWith(batteryLevel: 0.0);
+          });
+
+          final postMidnightElapsed = now.difference(firstMidnight);
+          if (postMidnightElapsed.inSeconds > 0) {
+            _updateSunAndPlantState(postMidnightElapsed);
+          }
+
+          _saveSettings();
         }
       }
 
       // 检查是否需要每日重置电量（使用保存的关闭时间）
-      _checkDailyReset(lastAppCloseTime);
+      if (!crossedDay) {
+        _checkDailyReset(lastAppCloseTime);
+      }
     } catch (e) {
       // 如果加载失败，使用默认设置
     }
