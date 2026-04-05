@@ -598,6 +598,15 @@ class _DailyStatusPageState extends State<DailyStatusPage> {
     return AppSettings.formatDateKey(date);
   }
 
+  String _detailTitle(DateTime selectedDate) {
+    final today = DateTime.now();
+    final isToday = selectedDate.year == today.year &&
+        selectedDate.month == today.month &&
+        selectedDate.day == today.day;
+    final label = isToday ? '统计中' : _formatDate(selectedDate);
+    return '当日详情（$label）';
+  }
+
   String _formatTime(double seconds) {
     final hours = (seconds / 3600).floor();
     final minutes = ((seconds % 3600) / 60).floor();
@@ -638,50 +647,52 @@ class _DailyStatusPageState extends State<DailyStatusPage> {
             ? Colors.orange.shade300
             : Colors.transparent;
 
-    return Container(
-      margin: const EdgeInsets.all(2),
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: isSelected ? Colors.blue.shade50 : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: borderColor, width: 1.0),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '${day.day}',
-            style: GoogleFonts.notoSansSc(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          if (batteryText.isNotEmpty)
-            Flexible(
-              child: Text(
-                batteryText,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.notoSansSc(
-                  fontSize: 9,
-                  color: Colors.blueGrey.shade600,
-                ),
+    return SizedBox.expand(
+      child: Container(
+        margin: const EdgeInsets.all(2),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.blue.shade50 : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: borderColor, width: 1.2),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              '${day.day}',
+              style: GoogleFonts.notoSansSc(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
               ),
             ),
-          if (plantText.isNotEmpty)
-            Flexible(
-              child: Text(
-                plantText,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.notoSansSc(
-                  fontSize: 9,
-                  color: Colors.green.shade600,
+            if (batteryText.isNotEmpty)
+              Flexible(
+                child: Text(
+                  batteryText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.notoSansSc(
+                    fontSize: 9,
+                    color: Colors.blueGrey.shade600,
+                  ),
                 ),
               ),
-            ),
-        ],
+            if (plantText.isNotEmpty)
+              Flexible(
+                child: Text(
+                  plantText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.notoSansSc(
+                    fontSize: 9,
+                    color: Colors.green.shade600,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -878,7 +889,7 @@ class _DailyStatusPageState extends State<DailyStatusPage> {
             ),
             const SizedBox(height: 24),
             Text(
-              '当日详情（${_formatDate(selectedDate)}）',
+              _detailTitle(selectedDate),
               style: GoogleFonts.notoSansSc(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

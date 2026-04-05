@@ -63,7 +63,7 @@ class BatteryPage extends StatefulWidget {
   State<BatteryPage> createState() => _BatteryPageState();
 }
 
-class _BatteryPageState extends State<BatteryPage> {
+class _BatteryPageState extends State<BatteryPage> with WidgetsBindingObserver {
   BatteryModel _model = BatteryModel();
   SunModel _sunModel = SunModel();
   final ValueNotifier<SunModel> _sunModelNotifier = ValueNotifier(SunModel());
@@ -75,10 +75,12 @@ class _BatteryPageState extends State<BatteryPage> {
   DateTime? _lastSunUpdateTime;
   DateTime? _chargingStartTime;
   double _initialBatteryLevel = 0.0;
+  DateTime? _lastSnapshotDate;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _stepController.text = _model.stepValue.toString();
     _timeController.text = _model.targetTime.toString();
     _loadSavedSettings();
@@ -110,7 +112,7 @@ class _BatteryPageState extends State<BatteryPage> {
         _chargingTimer?.cancel();
         _chargingStartTime = null;
         _initialBatteryLevel = 0.0;
-        _saveSettings();
+        _saveSettings(recordSnapshot: false);
       }
 
       // 更新控制器文本
@@ -130,9 +132,7 @@ class _BatteryPageState extends State<BatteryPage> {
 
         if (resetCount <= 0) {
           final timeElapsed = now.difference(lastCloseTime);
-          print('时间差: ${timeElapsed.inHours}小时 ${timeElapsed.inMinutes % 60}分钟 (总分钟: ${timeElapsed.inMinutes})');
           if (timeElapsed.inSeconds > 0) {
-            print('执行状态更新');
             _updateSunAndPlantState(timeElapsed);
           }
         } else {
@@ -152,6 +152,13 @@ class _BatteryPageState extends State<BatteryPage> {
           await AppSettings.updatePlantHealthStats(
             _sunModel.plantState,
             statDate: preMidnightDate,
+          );
+
+          await AppSettings.recordDailySnapshot(
+            date: preMidnightDate,
+            batteryLevel: _model.batteryLevel,
+            sunProgress: _sunModel.sunProgress,
+            plantState: _sunModel.plantState,
           );
 
           setState(() {
@@ -245,8 +252,41 @@ class _BatteryPageState extends State<BatteryPage> {
     });
   }
 
+  Future<void> _recordSnapshotForDate(DateTime date) async {
+    final normalized = DateTime(date.year, date.month, date.day);
+    final lastSnapshotDate = _lastSnapshotDate;
+    if (lastSnapshotDate != null &&
+        lastSnapshotDate.year == normalized.year &&
+        lastSnapshotDate.month == normalized.month &&
+        lastSnapshotDate.day == normalized.day) {
+      return;
+    }
+    _lastSnapshotDate = normalized;
+    try {
+      await AppSettings.recordDailySnapshot(
+        date: normalized,
+        batteryLevel: _model.batteryLevel,
+        sunProgress: _sunModel.sunProgress,
+        plantState: _sunModel.plantState,
+      );
+    } catch (e) {
+      // ignore snapshot failures
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _saveSettings(recordSnapshot: false);
+      _recordSnapshotForDate(DateTime.now());
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _stepController.dispose();
     _timeController.dispose();
     _sunModelNotifier.dispose();
@@ -260,7 +300,8 @@ class _BatteryPageState extends State<BatteryPage> {
     _sunUpdateTimer?.cancel();
     SoundManager.dispose();
     // 保存设置
-    _saveSettings();
+    _saveSettings(recordSnapshot: false);
+    _recordSnapshotForDate(DateTime.now());
     super.dispose();
   }
 
@@ -275,15 +316,10 @@ class _BatteryPageState extends State<BatteryPage> {
 
 
   // 保存设置
-  void _saveSettings({bool recordSnapshot = true}) async {
+  void _saveSettings({bool recordSnapshot = false}) async {
     try {
       if (recordSnapshot) {
-        await AppSettings.recordDailySnapshot(
-          date: DateTime.now(),
-          batteryLevel: _model.batteryLevel,
-          sunProgress: _sunModel.sunProgress,
-          plantState: _sunModel.plantState,
-        );
+        await _recordSnapshotForDate(DateTime.now());
       }
       await AppSettings.saveSettings(
         batteryLevel: _model.batteryLevel,
