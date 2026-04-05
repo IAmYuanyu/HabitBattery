@@ -90,18 +90,28 @@ class _BatteryPageState extends State<BatteryPage> {
   void _loadSavedSettings() async {
     try {
       final settings = await AppSettings.loadSettings();
+      final wasAutoCharging = settings['isAutoCharging'] as bool? ?? false;
+      final manualMode = settings['isManualMode'] as bool? ?? true;
+      final autoCharging = false;
       setState(() {
         _model = BatteryModel(
           batteryLevel: settings['batteryLevel'],
           stepValue: settings['stepValue'],
-          isAutoCharging: settings['isAutoCharging'],
-          isManualMode: settings['isManualMode'],
+          isAutoCharging: autoCharging,
+          isManualMode: manualMode,
           targetTime: settings['targetTime'],
           timeUnit: settings['timeUnit'],
         );
         _sunModel = settings['sunModel'] ?? SunModel();
         _sunModelNotifier.value = _sunModel;
       });
+
+      if (wasAutoCharging) {
+        _chargingTimer?.cancel();
+        _chargingStartTime = null;
+        _initialBatteryLevel = 0.0;
+        _saveSettings();
+      }
 
       // 更新控制器文本
       _stepController.text = _model.stepValue.toString();
@@ -241,6 +251,11 @@ class _BatteryPageState extends State<BatteryPage> {
     _timeController.dispose();
     _sunModelNotifier.dispose();
     _chargingTimer?.cancel();
+    if (_model.isAutoCharging) {
+      _model = _model.copyWith(isAutoCharging: false);
+      _chargingStartTime = null;
+      _initialBatteryLevel = 0.0;
+    }
     _saveTimer?.cancel();
     _sunUpdateTimer?.cancel();
     SoundManager.dispose();
