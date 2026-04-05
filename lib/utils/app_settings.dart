@@ -23,6 +23,9 @@ class AppSettings {
   static const String _plantHealthyDaysKey = 'plantHealthyDays';
   static const String _plantContinuousHealthyDaysKey = 'plantContinuousHealthyDays';
   static const String _lastPlantStateKey = 'lastPlantState';
+  static const String _lastHealthStatDateKey = 'lastHealthStatDate';
+  static const String _lastHealthyDateKey = 'lastHealthyDate';
+  static const String _plantStatsResetDateKey = 'plantStatsResetDate';
 
   /// 获取自定义保存路径
   static Future<String?> getCustomSavePath() async {
@@ -213,32 +216,69 @@ class AppSettings {
     await prefs.setDouble(_totalChargeTimeKey, currentTime + seconds);
   }
 
-  /// 更新植物健康统计
-  static Future<void> updatePlantHealthStats(double plantState) async {
+  static DateTime _normalizeDate(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
+
+  /// 更新植物健康统计（按午夜状态每日统计一次）
+  static Future<void> updatePlantHealthStats(
+    double plantState, {
+    DateTime? statDate,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
-    final lastPlantState = prefs.getDouble(_lastPlantStateKey) ?? 100.0;
     final healthyDays = prefs.getInt(_plantHealthyDaysKey) ?? 0;
     final continuousHealthyDays = prefs.getInt(_plantContinuousHealthyDaysKey) ?? 0;
 
-    // 检查植物状态是否健康（≥60）
-    final isHealthy = plantState >= 60;
-    final wasHealthy = lastPlantState >= 60;
+    final now = statDate ?? DateTime.now();
+    final currentDate = _normalizeDate(now);
+    final currentDateMs = currentDate.millisecondsSinceEpoch;
+    final lastHealthStatDateMs = prefs.getInt(_lastHealthStatDateKey);
+    final resetDateMs = prefs.getInt(_plantStatsResetDateKey);
 
-    // 更新累计健康天数
-    if (isHealthy) {
-      await prefs.setInt(_plantHealthyDaysKey, healthyDays + 1);
+    if (resetDateMs != null && currentDateMs <= resetDateMs) {
+      return;
     }
 
-    // 更新连续健康天数
-    if (isHealthy && wasHealthy) {
-      await prefs.setInt(_plantContinuousHealthyDaysKey, continuousHealthyDays + 1);
-    } else if (isHealthy && !wasHealthy) {
-      await prefs.setInt(_plantContinuousHealthyDaysKey, 1);
+    if (lastHealthStatDateMs != null && lastHealthStatDateMs >= currentDateMs) {
+      return;
+    }
+
+    final isHealthy = plantState >= 60;
+    final lastHealthyDateMs = prefs.getInt(_lastHealthyDateKey);
+
+    var gapDays = 1;
+    var hasGap = false;
+    if (lastHealthStatDateMs != null) {
+      final lastDate = _normalizeDate(
+        DateTime.fromMillisecondsSinceEpoch(lastHealthStatDateMs),
+      );
+      gapDays = currentDate.difference(lastDate).inDays;
+      if (gapDays <= 0) {
+        return;
+      }
+      hasGap = gapDays > 1;
+    }
+
+    final healthyIncrement = hasGap ? 1 : gapDays;
+
+    if (isHealthy) {
+      await prefs.setInt(_plantHealthyDaysKey, healthyDays + healthyIncrement);
+      final wasHealthyOnLastStatDay =
+          lastHealthyDateMs != null && lastHealthyDateMs == lastHealthStatDateMs;
+      if (wasHealthyOnLastStatDay) {
+        await prefs.setInt(
+          _plantContinuousHealthyDaysKey,
+          continuousHealthyDays + healthyIncrement,
+        );
+      } else {
+        await prefs.setInt(_plantContinuousHealthyDaysKey, healthyIncrement);
+      }
+      await prefs.setInt(_lastHealthyDateKey, currentDateMs);
     } else {
       await prefs.setInt(_plantContinuousHealthyDaysKey, 0);
     }
 
-    // 保存当前植物状态
+    await prefs.setInt(_lastHealthStatDateKey, currentDateMs);
     await prefs.setDouble(_lastPlantStateKey, plantState);
   }
 
@@ -264,8 +304,15 @@ class AppSettings {
     await prefs.remove(_totalChargeAmountKey);
     await prefs.remove(_fullChargeCountKey);
     await prefs.remove(_plantHealthyDaysKey);
+    await prefs.remove(_plantHealthyDaysKey);
     await prefs.remove(_plantContinuousHealthyDaysKey);
     await prefs.remove(_lastPlantStateKey);
+    await prefs.remove(_lastHealthStatDateKey);
+    await prefs.remove(_lastHealthyDateKey);
+    await prefs.setInt(
+      _plantStatsResetDateKey,
+      _normalizeDate(DateTime.now()).millisecondsSinceEpoch,
+    );
   }
 
   /// 重置所有设置（包括统计数据和基本设置）
@@ -284,13 +331,14 @@ class AppSettings {
     await prefs.remove(_sunModelKey);
     await prefs.remove(_lastAppCloseTimeKey);
 
-    // 重置统计数据
-    await prefs.remove(_increaseCountKey);
-    await prefs.remove(_totalChargeTimeKey);
-    await prefs.remove(_totalChargeAmountKey);
-    await prefs.remove(_fullChargeCountKey);
     await prefs.remove(_plantHealthyDaysKey);
     await prefs.remove(_plantContinuousHealthyDaysKey);
     await prefs.remove(_lastPlantStateKey);
+    await prefs.remove(_lastHealthStatDateKey);
+    await prefs.remove(_lastHealthyDateKey);
+    await prefs.setInt(
+      _plantStatsResetDateKey,
+      _normalizeDate(DateTime.now()).millisecondsSinceEpoch,
+    );
   }
 }

@@ -327,7 +327,7 @@ class DataManagementPage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: Text(
-                '自定义保存路径',
+                '数据备份路径',
                 style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
               ),
             ),

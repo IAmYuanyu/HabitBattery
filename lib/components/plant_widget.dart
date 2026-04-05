@@ -68,8 +68,8 @@ class _PlantWidgetState extends State<PlantWidget> with TickerProviderStateMixin
       );
     }
 
-    // 检查是否刚达到100%电量
-    if (widget.batteryLevel >= 100 && oldWidget.batteryLevel < 100 && !_hasReached100) {
+    // 检查是否刚达到100%植物状态
+    if (widget.plantState >= 100 && oldWidget.plantState < 100 && !_hasReached100) {
       setState(() {
         _showCelebration = true;
         _hasReached100 = true;
@@ -85,8 +85,8 @@ class _PlantWidgetState extends State<PlantWidget> with TickerProviderStateMixin
       });
     }
 
-    // 如果电量降到100%以下，重置状态
-    if (widget.batteryLevel < 100 && _hasReached100) {
+    // 如果植物状态降到100%以下，重置状态
+    if (widget.plantState < 100 && _hasReached100) {
       setState(() {
         _hasReached100 = false;
       });
@@ -100,7 +100,7 @@ class _PlantWidgetState extends State<PlantWidget> with TickerProviderStateMixin
         // 主要植物动画
         SizedBox(
           width: 200,
-          height: 200,
+          height: 170,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

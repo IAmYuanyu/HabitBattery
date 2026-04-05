@@ -134,6 +134,16 @@ class _BatteryPageState extends State<BatteryPage> {
             _updateSunAndPlantState(preMidnightElapsed);
           }
 
+          final preMidnightDate = DateTime(
+            lastCloseTime.year,
+            lastCloseTime.month,
+            lastCloseTime.day,
+          );
+          await AppSettings.updatePlantHealthStats(
+            _sunModel.plantState,
+            statDate: preMidnightDate,
+          );
+
           setState(() {
             _model = _model.copyWith(batteryLevel: 0.0);
           });
@@ -167,7 +177,10 @@ class _BatteryPageState extends State<BatteryPage> {
     });
 
     // 更新植物健康统计
-    AppSettings.updatePlantHealthStats(_sunModel.plantState);
+    AppSettings.updatePlantHealthStats(
+      _sunModel.plantState,
+      statDate: DateTime.now(),
+    );
   }
 
   // 检查并执行每日重置
@@ -453,12 +466,10 @@ class _BatteryPageState extends State<BatteryPage> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 12),
-
                           // 植物状态显示
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
                               color: Color.fromRGBO(255, 255, 255, 0.08),
                               borderRadius: BorderRadius.circular(16.0),

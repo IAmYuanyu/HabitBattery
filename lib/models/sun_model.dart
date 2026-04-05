@@ -37,8 +37,8 @@ class SunModel {
     final hoursElapsed = minutesElapsed / 60.0;
 
     if (batteryLevel == 0) {
-      // 电量为0时，太阳进度每小时倒退100/24 ≈ 4.1667%
-      return -(100.0 / 24.0) * hoursElapsed;
+      // 电量为0时，太阳进度每小时倒退100/36 ≈ 2.7778%
+      return -(100.0 / 36.0) * hoursElapsed;
     } else {
       // 电量不为0时，基础速度10%/小时 + 每1%电量增加1%速度
       final speedMultiplier = 1.0 + (batteryLevel / 100.0);

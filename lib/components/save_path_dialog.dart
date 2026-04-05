@@ -14,7 +14,7 @@ class SavePathDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(
-        '自定义数据保存路径',
+        '数据备份路径',
         style: GoogleFonts.notoSansSc(
           color: isDarkMode ? Colors.white : Colors.black87,
           fontWeight: FontWeight.bold,
@@ -27,7 +27,7 @@ class SavePathDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '当前默认保存位置：',
+              '当前默认备份位置：',
               style: GoogleFonts.notoSansSc(
                 color: isDarkMode ? Colors.white70 : Colors.black54,
               ),
@@ -67,7 +67,7 @@ class SavePathDialog extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child: Text(
-                  '选择自定义保存路径',
+                  '选择备份路径',
                   style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -88,7 +88,7 @@ class SavePathDialog extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child: Text(
-                  '恢复默认路径',
+                  '恢复默认备份路径',
                   style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
                 ),
               ),
