@@ -163,7 +163,7 @@ class _BatteryPageState extends State<BatteryPage> {
             _updateSunAndPlantState(postMidnightElapsed);
           }
 
-          _saveSettings();
+          _saveSettings(recordSnapshot: false);
         }
       }
 
@@ -275,8 +275,16 @@ class _BatteryPageState extends State<BatteryPage> {
 
 
   // 保存设置
-  void _saveSettings() async {
+  void _saveSettings({bool recordSnapshot = true}) async {
     try {
+      if (recordSnapshot) {
+        await AppSettings.recordDailySnapshot(
+          date: DateTime.now(),
+          batteryLevel: _model.batteryLevel,
+          sunProgress: _sunModel.sunProgress,
+          plantState: _sunModel.plantState,
+        );
+      }
       await AppSettings.saveSettings(
         batteryLevel: _model.batteryLevel,
         stepValue: _model.stepValue,
@@ -413,7 +421,7 @@ class _BatteryPageState extends State<BatteryPage> {
       builder: (context) => UnifiedSettingsDialog(
         onColorChanged: () {
           setState(() {});
-          _saveSettings();
+          _saveSettings(recordSnapshot: false);
         },
         sunModelListenable: _sunModelNotifier,
       ),

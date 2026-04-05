@@ -27,6 +27,8 @@ class AppSettings {
   static const String _lastHealthStatDateKey = 'lastHealthStatDate';
   static const String _lastHealthyDateKey = 'lastHealthyDate';
   static const String _plantStatsResetDateKey = 'plantStatsResetDate';
+  static const String _dailySnapshotsKey = 'dailySnapshots';
+  static const String _dailyRetentionDaysKey = 'dailyRetentionDays';
 
   /// 获取自定义保存路径
   static Future<String?> getCustomSavePath() async {
@@ -221,6 +223,270 @@ class AppSettings {
     return DateTime(date.year, date.month, date.day);
   }
 
+  static String _formatDateKey(DateTime date) {
+    final normalized = _normalizeDate(date);
+    final year = normalized.year.toString().padLeft(4, '0');
+    final month = normalized.month.toString().padLeft(2, '0');
+    final day = normalized.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
+  static DateTime _parseDateKey(String key) {
+    final parts = key.split('-');
+    if (parts.length != 3) {
+      return DateTime.now();
+    }
+    return DateTime(
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+      int.parse(parts[2]),
+    );
+  }
+
+  static String formatDateKey(DateTime date) => _formatDateKey(date);
+
+  static DateTime parseDateKey(String key) => _parseDateKey(key);
+
+  static Future<int> getDailyRetentionDays() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_dailyRetentionDaysKey) ?? 365;
+  }
+
+  static Future<void> setDailyRetentionDays(int days) async {
+    final prefs = await SharedPreferences.getInstance();
+    final normalizedDays = days < 1 ? 1 : days;
+    await prefs.setInt(_dailyRetentionDaysKey, normalizedDays);
+    await cleanupDailySnapshots(retentionDays: normalizedDays);
+  }
+
+  static Future<Map<String, dynamic>> _loadDailySnapshots() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_dailySnapshotsKey);
+    if (raw == null || raw.isEmpty) {
+      return {};
+    }
+    final decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) {
+      return Map<String, dynamic>.from(decoded);
+    }
+    return {};
+  }
+
+  static Future<void> _saveDailySnapshots(Map<String, dynamic> snapshots) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_dailySnapshotsKey, jsonEncode(snapshots));
+  }
+
+  static Map<String, dynamic> _cleanupDailySnapshotsMap(
+    Map<String, dynamic> snapshots,
+    int retentionDays,
+  ) {
+    if (snapshots.isEmpty) {
+      return snapshots;
+    }
+    final cutoff = _normalizeDate(
+      DateTime.now().subtract(Duration(days: retentionDays - 1)),
+    );
+    final cleaned = <String, dynamic>{};
+    for (final entry in snapshots.entries) {
+      final date = _parseDateKey(entry.key);
+      if (!date.isBefore(cutoff)) {
+        cleaned[entry.key] = entry.value;
+      }
+    }
+    return cleaned;
+  }
+
+  static Future<void> cleanupDailySnapshots({required int retentionDays}) async {
+    final snapshots = await _loadDailySnapshots();
+    final cleaned = _cleanupDailySnapshotsMap(snapshots, retentionDays);
+    if (cleaned.length != snapshots.length) {
+      await _saveDailySnapshots(cleaned);
+    }
+  }
+
+  static Future<Map<String, dynamic>> getAllDailySnapshots() async {
+    final snapshots = await _loadDailySnapshots();
+    final retentionDays = await getDailyRetentionDays();
+    final cleaned = _cleanupDailySnapshotsMap(snapshots, retentionDays);
+    if (cleaned.length != snapshots.length) {
+      await _saveDailySnapshots(cleaned);
+    }
+    return cleaned;
+  }
+
+  static Map<String, dynamic>? _findPreviousSnapshot(
+    Map<String, dynamic> snapshots,
+    DateTime date,
+  ) {
+    DateTime? latestDate;
+    Map<String, dynamic>? latestSnapshot;
+    for (final entry in snapshots.entries) {
+      final snapshotDate = _parseDateKey(entry.key);
+      if (snapshotDate.isBefore(date)) {
+        if (latestDate == null || snapshotDate.isAfter(latestDate)) {
+          latestDate = snapshotDate;
+          latestSnapshot = Map<String, dynamic>.from(entry.value as Map);
+        }
+      }
+    }
+    return latestSnapshot;
+  }
+
+  static Future<void> recordDailySnapshot({
+    required DateTime date,
+    required double batteryLevel,
+    required double sunProgress,
+    required double plantState,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final snapshots = await getAllDailySnapshots();
+    final normalizedDate = _normalizeDate(date);
+    final dateKey = _formatDateKey(normalizedDate);
+
+    final increaseCount = prefs.getInt(_increaseCountKey) ?? 0;
+    final totalChargeTime = prefs.getDouble(_totalChargeTimeKey) ?? 0.0;
+    final totalChargeAmount = prefs.getDouble(_totalChargeAmountKey) ?? 0.0;
+    final fullChargeCount = prefs.getInt(_fullChargeCountKey) ?? 0;
+    final plantHealthyDays = prefs.getInt(_plantHealthyDaysKey) ?? 0;
+    final plantContinuousHealthyDays =
+        prefs.getInt(_plantContinuousHealthyDaysKey) ?? 0;
+
+    final previousSnapshot = _findPreviousSnapshot(snapshots, normalizedDate);
+    final previousIncreaseCount =
+        (previousSnapshot?['increaseCountTotal'] as num?)?.toInt() ?? 0;
+    final previousChargeTime =
+        (previousSnapshot?['totalChargeTimeTotal'] as num?)?.toDouble() ?? 0.0;
+    final previousChargeAmount =
+        (previousSnapshot?['totalChargeAmountTotal'] as num?)?.toDouble() ?? 0.0;
+    final previousFullChargeCount =
+        (previousSnapshot?['fullChargeCountTotal'] as num?)?.toInt() ?? 0;
+
+    final snapshot = {
+      'date': dateKey,
+      'batteryLevel': batteryLevel,
+      'sunProgress': sunProgress,
+      'plantState': plantState,
+      'increaseCountTotal': increaseCount,
+      'totalChargeTimeTotal': totalChargeTime,
+      'totalChargeAmountTotal': totalChargeAmount,
+      'fullChargeCountTotal': fullChargeCount,
+      'plantHealthyDaysTotal': plantHealthyDays,
+      'plantContinuousHealthyDaysTotal': plantContinuousHealthyDays,
+      'dailyIncreaseCount': increaseCount - previousIncreaseCount,
+      'dailyChargeTime': totalChargeTime - previousChargeTime,
+      'dailyChargeAmount': totalChargeAmount - previousChargeAmount,
+      'dailyFullChargeCount': fullChargeCount - previousFullChargeCount,
+    };
+
+    snapshots[dateKey] = snapshot;
+
+    final retentionDays = await getDailyRetentionDays();
+    final cleaned = _cleanupDailySnapshotsMap(snapshots, retentionDays);
+    await _saveDailySnapshots(cleaned);
+  }
+
+  static Future<Map<String, dynamic>?> getDailySnapshot(DateTime date) async {
+    final snapshots = await getAllDailySnapshots();
+    final dateKey = _formatDateKey(date);
+    final snapshot = snapshots[dateKey];
+    if (snapshot is Map<String, dynamic>) {
+      return Map<String, dynamic>.from(snapshot);
+    }
+    return null;
+  }
+
+  static Future<List<Map<String, dynamic>>> getDailySnapshotsInRange(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final snapshots = await getAllDailySnapshots();
+    final startDate = _normalizeDate(start);
+    final endDate = _normalizeDate(end);
+    final results = <Map<String, dynamic>>[];
+    for (final entry in snapshots.entries) {
+      final date = _parseDateKey(entry.key);
+      if (!date.isBefore(startDate) && !date.isAfter(endDate)) {
+        if (entry.value is Map<String, dynamic>) {
+          results.add(Map<String, dynamic>.from(entry.value));
+        } else if (entry.value is Map) {
+          results.add(Map<String, dynamic>.from(entry.value as Map));
+        }
+      }
+    }
+    results.sort((a, b) {
+      final dateA = _parseDateKey(a['date'] as String);
+      final dateB = _parseDateKey(b['date'] as String);
+      return dateA.compareTo(dateB);
+    });
+    return results;
+  }
+
+  static Future<Map<String, dynamic>> getDailyRangeStatistics(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final startDate = _normalizeDate(start);
+    final endDate = _normalizeDate(end);
+    final snapshots = await getAllDailySnapshots();
+    final snapshotMap = <String, Map<String, dynamic>>{};
+    for (final entry in snapshots.entries) {
+      if (entry.value is Map<String, dynamic>) {
+        snapshotMap[entry.key] = Map<String, dynamic>.from(entry.value);
+      } else if (entry.value is Map) {
+        snapshotMap[entry.key] = Map<String, dynamic>.from(entry.value as Map);
+      }
+    }
+
+    var totalIncreaseCount = 0;
+    var totalFullChargeCount = 0;
+    var totalChargeTime = 0.0;
+    var totalChargeAmount = 0.0;
+    var healthyDays = 0;
+    var longestHealthyStreak = 0;
+    var currentStreak = 0;
+
+    var currentDate = startDate;
+    while (!currentDate.isAfter(endDate)) {
+      final dateKey = _formatDateKey(currentDate);
+      final snapshot = snapshotMap[dateKey];
+      final isHealthy = snapshot != null &&
+          (snapshot['plantState'] as num?)?.toDouble() != null &&
+          (snapshot['plantState'] as num).toDouble() >= 60;
+      if (snapshot != null) {
+        totalIncreaseCount +=
+            (snapshot['dailyIncreaseCount'] as num?)?.toInt() ?? 0;
+        totalFullChargeCount +=
+            (snapshot['dailyFullChargeCount'] as num?)?.toInt() ?? 0;
+        totalChargeTime +=
+            (snapshot['dailyChargeTime'] as num?)?.toDouble() ?? 0.0;
+        totalChargeAmount +=
+            (snapshot['dailyChargeAmount'] as num?)?.toDouble() ?? 0.0;
+      }
+
+      if (isHealthy) {
+        healthyDays += 1;
+        currentStreak += 1;
+        if (currentStreak > longestHealthyStreak) {
+          longestHealthyStreak = currentStreak;
+        }
+      } else {
+        currentStreak = 0;
+      }
+
+      currentDate = currentDate.add(const Duration(days: 1));
+    }
+
+    return {
+      'totalIncreaseCount': totalIncreaseCount,
+      'totalFullChargeCount': totalFullChargeCount,
+      'totalChargeTime': totalChargeTime,
+      'totalChargeAmount': totalChargeAmount,
+      'healthyDays': healthyDays,
+      'longestHealthyStreak': longestHealthyStreak,
+    };
+  }
+
   static Future<void> updatePlantHealthStats(
     double plantState, {
     DateTime? statDate,
@@ -325,6 +591,8 @@ class AppSettings {
     await prefs.remove(_lastPlantStateKey);
     await prefs.remove(_lastHealthStatDateKey);
     await prefs.remove(_lastHealthyDateKey);
+    await prefs.remove(_dailySnapshotsKey);
+    await prefs.remove(_dailyRetentionDaysKey);
     await prefs.setInt(
       _plantStatsResetDateKey,
       _normalizeDate(DateTime.now()).millisecondsSinceEpoch,
@@ -356,6 +624,8 @@ class AppSettings {
     await prefs.remove(_lastPlantStateKey);
     await prefs.remove(_lastHealthStatDateKey);
     await prefs.remove(_lastHealthyDateKey);
+    await prefs.remove(_dailySnapshotsKey);
+    await prefs.remove(_dailyRetentionDaysKey);
     await prefs.setInt(
       _plantStatsResetDateKey,
       _normalizeDate(DateTime.now()).millisecondsSinceEpoch,
