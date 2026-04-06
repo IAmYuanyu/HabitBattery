@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/utils/app_settings.dart';
 import '../models/color_settings.dart';
@@ -9,8 +10,13 @@ import 'color_picker_dialog.dart';
 
 class UnifiedSettingsDialog extends StatefulWidget {
   final VoidCallback onColorChanged;
+  final ValueListenable<SunModel> sunModelListenable;
 
-  const UnifiedSettingsDialog({super.key, required this.onColorChanged});
+  const UnifiedSettingsDialog({
+    super.key,
+    required this.onColorChanged,
+    required this.sunModelListenable,
+  });
 
   @override
   State<UnifiedSettingsDialog> createState() => _UnifiedSettingsDialogState();
@@ -38,6 +44,11 @@ class _UnifiedSettingsDialogState extends State<UnifiedSettingsDialog> {
         'title': '数据统计',
         'icon': Icons.analytics,
         'page': const StatisticsPage(),
+      },
+      {
+        'title': '状态查看',
+        'icon': Icons.visibility,
+        'page': StatusViewPage(sunModelListenable: widget.sunModelListenable),
       },
     ];
   }
@@ -489,6 +500,199 @@ class ColorThemePage extends StatelessWidget {
   }
 }
 
+class StatusViewPage extends StatefulWidget {
+  final ValueListenable<SunModel> sunModelListenable;
+
+  const StatusViewPage({
+    super.key,
+    required this.sunModelListenable,
+  });
+
+  @override
+  State<StatusViewPage> createState() => _StatusViewPageState();
+}
+
+class _StatusViewPageState extends State<StatusViewPage> {
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<SunModel>(
+      valueListenable: widget.sunModelListenable,
+      builder: (context, sunModel, child) {
+        final sunProgress = sunModel.sunProgress;
+        final plantState = sunModel.plantState;
+
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '状态查看',
+                style: GoogleFonts.notoSansSc(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '查看当前太阳和植物的状态',
+                style: GoogleFonts.notoSansSc(
+                  fontSize: 14,
+                  color: Colors.black54,
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // 太阳升起进度
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.grey.shade300,
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.wb_sunny,
+                      size: 40,
+                      color: Colors.orange.shade400,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '太阳升起进度',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${sunProgress.toStringAsFixed(1)}%',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange.shade600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          LinearProgressIndicator(
+                            value: sunProgress / 100.0,
+                            backgroundColor: Colors.grey.shade300,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.orange.shade400,
+                            ),
+                            minHeight: 8,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '太阳的升起进度影响植物的生长状态',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 12,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 植物状态
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.grey.shade300,
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.nature,
+                      size: 40,
+                      color: Colors.green.shade400,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '植物状态',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${plantState.toStringAsFixed(1)}%',
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green.shade600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          LinearProgressIndicator(
+                            value: plantState / 100.0,
+                            backgroundColor: Colors.grey.shade300,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.green.shade400,
+                            ),
+                            minHeight: 8,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _getPlantStatusDescription(plantState),
+                            style: GoogleFonts.notoSansSc(
+                              fontSize: 12,
+                              color: Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _getPlantStatusDescription(double plantState) {
+    if (plantState >= 80) {
+      return '植物充满活力，生长旺盛';
+    } else if (plantState >= 60) {
+      return '植物状态良好，正常生长';
+    } else if (plantState >= 40) {
+      return '植物状态一般，需要关注';
+    } else if (plantState >= 20) {
+      return '植物状态较差，需要照顾';
+    } else {
+      return '植物状态危急，需要立即照顾';
+    }
+  }
+}
+
 class StatisticsPage extends StatelessWidget {
   const StatisticsPage({super.key});
 
@@ -527,6 +731,7 @@ class StatisticsPage extends StatelessWidget {
                     final stats = snapshot.data!;
                     final increaseCount = stats['increaseCount'] ?? 0;
                     final totalChargeTime = stats['totalChargeTime'] ?? 0.0;
+                    final fullChargeCount = stats['fullChargeCount'] ?? 0;
 
                     return Column(
                       children: [
@@ -572,6 +777,61 @@ class StatisticsPage extends StatelessWidget {
                                     const SizedBox(height: 4),
                                     Text(
                                       '手动增加电量的总次数',
+                                      style: GoogleFonts.notoSansSc(
+                                        fontSize: 12,
+                                        color: Colors.black54,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.battery_charging_full,
+                                size: 40,
+                                color: Colors.green.shade400,
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '累计充满次数',
+                                      style: GoogleFonts.notoSansSc(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '$fullChargeCount 次',
+                                      style: GoogleFonts.notoSansSc(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.green.shade600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '电池充满到100%的总次数',
                                       style: GoogleFonts.notoSansSc(
                                         fontSize: 12,
                                         color: Colors.black54,

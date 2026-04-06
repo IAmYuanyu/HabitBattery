@@ -164,7 +164,7 @@ class SettingsDialog extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child: Text(
-                  '自定义保存路径',
+                  '自定义备份保存路径',
                   style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
                 ),
               ),

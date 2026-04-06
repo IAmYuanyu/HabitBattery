@@ -17,6 +17,7 @@ class AppSettings {
   static const String _increaseCountKey = 'increaseCount';
   static const String _totalChargeTimeKey = 'totalChargeTime';
   static const String _totalChargeAmountKey = 'totalChargeAmount';
+  static const String _fullChargeCountKey = 'fullChargeCount';
   static const String _sunModelKey = 'sunModel';
   static const String _lastAppCloseTimeKey = 'lastAppCloseTime';
   static const String _plantHealthyDaysKey = 'plantHealthyDays';
@@ -197,6 +198,13 @@ class AppSettings {
     await prefs.setDouble(_totalChargeAmountKey, currentAmount + amount);
   }
 
+  /// 记录充满电次数
+  static Future<void> recordFullCharge() async {
+    final prefs = await SharedPreferences.getInstance();
+    final currentCount = prefs.getInt(_fullChargeCountKey) ?? 0;
+    await prefs.setInt(_fullChargeCountKey, currentCount + 1);
+  }
+
   /// 记录充电时间
   static Future<void> recordChargeTime(double seconds) async {
     final prefs = await SharedPreferences.getInstance();
@@ -242,6 +250,7 @@ class AppSettings {
       'increaseCount': prefs.getInt(_increaseCountKey) ?? 0,
       'totalChargeTime': prefs.getDouble(_totalChargeTimeKey) ?? 0.0,
       'totalChargeAmount': prefs.getDouble(_totalChargeAmountKey) ?? 0.0,
+      'fullChargeCount': prefs.getInt(_fullChargeCountKey) ?? 0,
       'plantHealthyDays': prefs.getInt(_plantHealthyDaysKey) ?? 0,
       'plantContinuousHealthyDays': prefs.getInt(_plantContinuousHealthyDaysKey) ?? 0,
     };
@@ -253,6 +262,7 @@ class AppSettings {
     await prefs.remove(_increaseCountKey);
     await prefs.remove(_totalChargeTimeKey);
     await prefs.remove(_totalChargeAmountKey);
+    await prefs.remove(_fullChargeCountKey);
     await prefs.remove(_plantHealthyDaysKey);
     await prefs.remove(_plantContinuousHealthyDaysKey);
     await prefs.remove(_lastPlantStateKey);
@@ -278,6 +288,7 @@ class AppSettings {
     await prefs.remove(_increaseCountKey);
     await prefs.remove(_totalChargeTimeKey);
     await prefs.remove(_totalChargeAmountKey);
+    await prefs.remove(_fullChargeCountKey);
     await prefs.remove(_plantHealthyDaysKey);
     await prefs.remove(_plantContinuousHealthyDaysKey);
     await prefs.remove(_lastPlantStateKey);

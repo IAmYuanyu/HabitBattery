@@ -33,11 +33,12 @@ class SunModel {
     required double batteryLevel,
     required Duration timeElapsed,
   }) {
-    final hoursElapsed = timeElapsed.inMinutes / 60.0;
+    final minutesElapsed = timeElapsed.inMinutes;
+    final hoursElapsed = minutesElapsed / 60.0;
 
     if (batteryLevel == 0) {
       // 电量为0时，太阳进度每小时倒退100/24 ≈ 4.1667%
-      return -4.1667 * hoursElapsed;
+      return -(100.0 / 24.0) * hoursElapsed;
     } else {
       // 电量不为0时，基础速度10%/小时 + 每1%电量增加1%速度
       final speedMultiplier = 1.0 + (batteryLevel / 100.0);
@@ -50,7 +51,8 @@ class SunModel {
     required double sunProgress,
     required Duration timeElapsed,
   }) {
-    final hoursElapsed = timeElapsed.inMinutes / 60.0;
+    final minutesElapsed = timeElapsed.inMinutes;
+    final hoursElapsed = minutesElapsed / 60.0;
 
     if (sunProgress >= 30) {
       // 太阳进度≥30%时，植物状态每小时恢复10%
@@ -86,6 +88,10 @@ class SunModel {
 
     // 更新植物状态（限制在0-100范围内）
     final newPlantState = (plantState + plantStateChange).clamp(0.0, 100.0);
+
+    print('太阳进度变化: $sunProgressChange, 新进度: $newSunProgress');
+    print('植物状态变化: $plantStateChange, 新状态: $newPlantState');
+    print('电池电量: $batteryLevel, 时间差: ${timeElapsed.inMinutes}分钟');
 
     return copyWith(
       sunProgress: newSunProgress,
@@ -125,10 +131,10 @@ class SunModel {
     return currentDay.isAfter(lastDay);
   }
 
-  // 重置电量到0
+  // 重置电量相关（不改动太阳进度）
   SunModel resetBattery() {
     return copyWith(
-      sunProgress: 100.0, // 重置太阳进度到100%
+      sunProgress: sunProgress, // 保持太阳进度不变
       plantState: plantState, // 保持植物状态不变
       lastUpdateTime: DateTime.now(),
     );

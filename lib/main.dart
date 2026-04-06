@@ -66,10 +66,13 @@ class BatteryPage extends StatefulWidget {
 class _BatteryPageState extends State<BatteryPage> {
   BatteryModel _model = BatteryModel();
   SunModel _sunModel = SunModel();
+  final ValueNotifier<SunModel> _sunModelNotifier = ValueNotifier(SunModel());
   final TextEditingController _stepController = TextEditingController(text: "1.0");
   final TextEditingController _timeController = TextEditingController(text: "60");
   Timer? _chargingTimer;
   Timer? _saveTimer;
+  Timer? _sunUpdateTimer;
+  DateTime? _lastSunUpdateTime;
   DateTime? _chargingStartTime;
   double _initialBatteryLevel = 0.0;
 
@@ -80,6 +83,7 @@ class _BatteryPageState extends State<BatteryPage> {
     _timeController.text = _model.targetTime.toString();
     _loadSavedSettings();
     _startSaveTimer();
+    _startSunUpdateTimer();
   }
 
   // 加载保存的设置
@@ -95,7 +99,8 @@ class _BatteryPageState extends State<BatteryPage> {
           targetTime: settings['targetTime'],
           timeUnit: settings['timeUnit'],
         );
-        _sunModel = settings['sunModel'];
+        _sunModel = settings['sunModel'] ?? SunModel();
+        _sunModelNotifier.value = _sunModel;
       });
 
       // 更新控制器文本
@@ -111,7 +116,9 @@ class _BatteryPageState extends State<BatteryPage> {
         final timeElapsed = DateTime.now().difference(
           DateTime.fromMillisecondsSinceEpoch(lastAppCloseTime),
         );
+        print('时间差: ${timeElapsed.inHours}小时 ${timeElapsed.inMinutes % 60}分钟 (总分钟: ${timeElapsed.inMinutes})');
         if (timeElapsed.inSeconds > 0) {
+          print('执行状态更新');
           _updateSunAndPlantState(timeElapsed);
         }
       }
@@ -130,6 +137,7 @@ class _BatteryPageState extends State<BatteryPage> {
         batteryLevel: _model.batteryLevel,
         timeElapsed: timeElapsed,
       );
+      _sunModelNotifier.value = _sunModel;
     });
 
     // 更新植物健康统计
@@ -155,6 +163,7 @@ class _BatteryPageState extends State<BatteryPage> {
       setState(() {
         _model = _model.copyWith(batteryLevel: 0.0);
         _sunModel = _sunModel.resetBattery();
+        _sunModelNotifier.value = _sunModel;
       });
       _saveSettings();
     }
@@ -167,12 +176,34 @@ class _BatteryPageState extends State<BatteryPage> {
     });
   }
 
+  // 启动太阳与植物状态定时更新
+  void _startSunUpdateTimer() {
+    _lastSunUpdateTime = DateTime.now();
+    _sunUpdateTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
+      final now = DateTime.now();
+      final lastUpdate = _lastSunUpdateTime;
+      if (lastUpdate == null) {
+        _lastSunUpdateTime = now;
+        return;
+      }
+      final timeElapsed = now.difference(lastUpdate);
+      if (timeElapsed.inSeconds <= 0) {
+        _lastSunUpdateTime = now;
+        return;
+      }
+      _updateSunAndPlantState(timeElapsed);
+      _lastSunUpdateTime = now;
+    });
+  }
+
   @override
   void dispose() {
     _stepController.dispose();
     _timeController.dispose();
+    _sunModelNotifier.dispose();
     _chargingTimer?.cancel();
     _saveTimer?.cancel();
+    _sunUpdateTimer?.cancel();
     SoundManager.dispose();
     // 保存设置
     _saveSettings();
@@ -218,10 +249,10 @@ class _BatteryPageState extends State<BatteryPage> {
     // 记录电量增加
     AppSettings.recordIncrease(increaseAmount);
 
-    // 检查是否充满电并播放音效
-    // if (newLevel >= 100.0) {
-    //   SoundManager.playFullChargeSound();
-    // }
+    // 检查是否充满电并记录统计
+    if (newLevel >= 100.0) {
+      AppSettings.recordFullCharge();
+    }
   }
 
   void _decreaseBattery() {
@@ -290,10 +321,10 @@ class _BatteryPageState extends State<BatteryPage> {
     _chargingStartTime = null;
     _initialBatteryLevel = 0.0;
 
-    // 检查是否充满电并播放音效
-    // if (_model.batteryLevel >= 100.0) {
-    //   SoundManager.playFullChargeSound();
-    // }
+    // 检查是否充满电并记录统计
+    if (_model.batteryLevel >= 100.0) {
+      AppSettings.recordFullCharge();
+    }
   }
 
   void _updateTargetTime(String value) {
@@ -330,6 +361,7 @@ class _BatteryPageState extends State<BatteryPage> {
           setState(() {});
           _saveSettings();
         },
+        sunModelListenable: _sunModelNotifier,
       ),
     );
   }
