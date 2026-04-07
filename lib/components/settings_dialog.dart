@@ -179,8 +179,8 @@ class SettingsDialog extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: Text('重置设置', style: GoogleFonts.notoSansSc(color: Colors.white)),
-                      content: Text('这将清除所有保存的设置并恢复默认值，确定要继续吗？',
+                      title: Text('重置所有数据', style: GoogleFonts.notoSansSc(color: Colors.white)),
+                      content: Text('这将清除所有数据并恢复默认值（包含统计数据），确定要继续吗？',
                           style: GoogleFonts.notoSansSc(color: Colors.white)),
                       actions: [
                         TextButton(
@@ -218,7 +218,7 @@ class SettingsDialog extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child: Text(
-                  '重置所有设置',
+                  '重置所有数据',
                   style: GoogleFonts.notoSansSc(fontWeight: FontWeight.bold),
                 ),
               ),

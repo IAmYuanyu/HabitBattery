@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import '../models/sun_model.dart';
 
 class AppSettings {
+  static Future<void> _plantHealthStatsQueue = Future.value();
   static const String _batteryLevelKey = 'batteryLevel';
   static const String _stepValueKey = 'stepValue';
   static const String _isAutoChargingKey = 'isAutoCharging';
@@ -220,8 +221,17 @@ class AppSettings {
     return DateTime(date.year, date.month, date.day);
   }
 
-  /// 更新植物健康统计（按午夜状态每日统计一次）
   static Future<void> updatePlantHealthStats(
+    double plantState, {
+    DateTime? statDate,
+  }) async {
+    _plantHealthStatsQueue = _plantHealthStatsQueue
+        .then((_) => _updatePlantHealthStatsInternal(plantState, statDate: statDate))
+        .catchError((_) {});
+    return _plantHealthStatsQueue;
+  }
+
+  static Future<void> _updatePlantHealthStatsInternal(
     double plantState, {
     DateTime? statDate,
   }) async {
@@ -235,8 +245,14 @@ class AppSettings {
     final lastHealthStatDateMs = prefs.getInt(_lastHealthStatDateKey);
     final resetDateMs = prefs.getInt(_plantStatsResetDateKey);
 
-    if (resetDateMs != null && currentDateMs <= resetDateMs) {
-      return;
+    if (resetDateMs != null) {
+      final resetDate = _normalizeDate(
+        DateTime.fromMillisecondsSinceEpoch(resetDateMs),
+      );
+      final eligibleStartDate = resetDate.add(const Duration(days: 1));
+      if (currentDate.isBefore(eligibleStartDate)) {
+        return;
+      }
     }
 
     if (lastHealthStatDateMs != null && lastHealthStatDateMs >= currentDateMs) {
@@ -331,6 +347,10 @@ class AppSettings {
     await prefs.remove(_sunModelKey);
     await prefs.remove(_lastAppCloseTimeKey);
 
+    await prefs.remove(_increaseCountKey);
+    await prefs.remove(_totalChargeTimeKey);
+    await prefs.remove(_totalChargeAmountKey);
+    await prefs.remove(_fullChargeCountKey);
     await prefs.remove(_plantHealthyDaysKey);
     await prefs.remove(_plantContinuousHealthyDaysKey);
     await prefs.remove(_lastPlantStateKey);
