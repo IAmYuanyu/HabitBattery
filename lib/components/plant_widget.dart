@@ -3,17 +3,25 @@ import 'package:lottie/lottie.dart';
 
 class PlantWidget extends StatefulWidget {
   final double batteryLevel;
+  final double sunProgress;
+  final double plantState;
 
-  const PlantWidget({super.key, required this.batteryLevel});
+  const PlantWidget({
+    super.key,
+    required this.batteryLevel,
+    required this.sunProgress,
+    required this.plantState,
+  });
 
   @override
   State<PlantWidget> createState() => _PlantWidgetState();
 }
 
-class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStateMixin {
+class _PlantWidgetState extends State<PlantWidget> with TickerProviderStateMixin {
   bool _showCelebration = false;
   bool _hasReached100 = false;
   late AnimationController _animationController;
+  late AnimationController _sunAnimationController;
 
   @override
   void initState() {
@@ -22,13 +30,19 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
       duration: const Duration(seconds: 2),
       vsync: this,
     );
-    // 初始化时设置动画进度与当前电量同步
-    _animationController.value = widget.batteryLevel / 100.0;
+    _sunAnimationController = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    );
+    // 初始化时设置动画进度
+    _animationController.value = widget.plantState / 100.0;
+    _sunAnimationController.value = widget.sunProgress / 100.0;
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _sunAnimationController.dispose();
     super.dispose();
   }
 
@@ -36,10 +50,19 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
   void didUpdateWidget(PlantWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // 平滑过渡动画进度
-    if (widget.batteryLevel != oldWidget.batteryLevel) {
+    // 平滑过渡植物动画进度（跟随植物状态）
+    if (widget.plantState != oldWidget.plantState) {
       _animationController.animateTo(
-        widget.batteryLevel / 100.0,
+        widget.plantState / 100.0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+
+    // 更新太阳动画进度
+    if (widget.sunProgress != oldWidget.sunProgress) {
+      _sunAnimationController.animateTo(
+        widget.sunProgress / 100.0,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
@@ -76,12 +99,21 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
       children: [
         // 主要植物动画
         SizedBox(
-          width: 140,
-          height: 140,
+          width: 200,
+          height: 200,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // 植物动画 - 根据电量控制播放进度
-              _buildPlantAnimation(),
+              // 植物动画 - 根据植物状态控制播放进度
+              SizedBox(
+                width: 140,
+                height: 140,
+                child: Lottie.asset(
+                  'assets/animations/plants/EnergyShares plant5.json',
+                  fit: BoxFit.contain,
+                  controller: _animationController,
+                ),
+              ),
               const SizedBox(height: 8),
               // 状态标签
               Text(
@@ -93,6 +125,22 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
                 ),
               ),
             ],
+          ),
+        ),
+
+        // 太阳动画 - 放置在右上方
+        Positioned(
+          right: 0,
+          top: 0,
+          child: SizedBox(
+            width: 60,
+            height: 60,
+            child: Lottie.asset(
+              'assets/animations/plants/Sun.json',
+              fit: BoxFit.contain,
+              frameRate: FrameRate.max,
+              controller: _sunAnimationController,
+            ),
           ),
         ),
 
@@ -129,24 +177,13 @@ class _PlantWidgetState extends State<PlantWidget> with SingleTickerProviderStat
     );
   }
 
-  Widget _buildPlantAnimation() {
-    return SizedBox(
-      width: 100,
-      height: 100,
-      child: Lottie.asset(
-        'assets/animations/plants/EnergyShares plant5.json',
-        fit: BoxFit.contain,
-        controller: _animationController,
-      ),
-    );
-  }
-
   String _getStateLabel() {
-    if (widget.batteryLevel >= 100) return '完美状态 🎉';
-    if (widget.batteryLevel >= 80) return '充满活力 🌟';
-    if (widget.batteryLevel >= 60) return '健康成长 🌱';
-    if (widget.batteryLevel >= 40) return '状态良好 🌿';
-    if (widget.batteryLevel >= 20) return '需要阳光 🍂';
+    // 根据植物状态和太阳进度确定标签
+    if (widget.plantState >= 80) return '充满活力 🌟';
+    if (widget.plantState >= 60) return '健康成长 🌱';
+    if (widget.plantState >= 40) return '状态良好 🌿';
+    if (widget.plantState >= 20) return '需要阳光 🍂';
+    if (widget.sunProgress <= 30) return '阳光不足 🌑';
     return '急需阳光 🥀';
   }
 }

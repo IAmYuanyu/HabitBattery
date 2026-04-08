@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/utils/app_settings.dart';
 import 'package:file_picker/file_picker.dart';
 import '../models/color_settings.dart';
-import '../main.dart';
 
 class SavePathDialog extends StatelessWidget {
   const SavePathDialog({super.key});

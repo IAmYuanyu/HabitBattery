@@ -6,10 +6,10 @@ import 'components/battery_widget.dart';
 import 'components/manual_mode_widget.dart';
 import 'components/auto_mode_widget.dart';
 import 'components/mode_toggle_widget.dart';
-import 'components/color_picker_dialog.dart';
 import 'components/plant_widget.dart';
 import 'components/unified_settings_dialog.dart';
 import 'models/battery_model.dart';
+import 'models/sun_model.dart';
 import 'models/color_settings.dart';
 import 'utils/time_utils.dart';
 import 'utils/app_settings.dart';
@@ -65,9 +65,11 @@ class BatteryPage extends StatefulWidget {
 
 class _BatteryPageState extends State<BatteryPage> {
   BatteryModel _model = BatteryModel();
+  SunModel _sunModel = SunModel();
   final TextEditingController _stepController = TextEditingController(text: "1.0");
   final TextEditingController _timeController = TextEditingController(text: "60");
   Timer? _chargingTimer;
+  Timer? _saveTimer;
   DateTime? _chargingStartTime;
   double _initialBatteryLevel = 0.0;
 
@@ -77,6 +79,7 @@ class _BatteryPageState extends State<BatteryPage> {
     _stepController.text = _model.stepValue.toString();
     _timeController.text = _model.targetTime.toString();
     _loadSavedSettings();
+    _startSaveTimer();
   }
 
   // 加载保存的设置
@@ -92,6 +95,7 @@ class _BatteryPageState extends State<BatteryPage> {
           targetTime: settings['targetTime'],
           timeUnit: settings['timeUnit'],
         );
+        _sunModel = settings['sunModel'];
       });
 
       // 更新控制器文本
@@ -100,9 +104,67 @@ class _BatteryPageState extends State<BatteryPage> {
 
       // 更新颜色设置
       ColorSettings.baseColor = settings['baseColor'];
+
+      // 检查是否有时间差，更新太阳和植物状态
+      final lastAppCloseTime = settings['lastAppCloseTime'];
+      if (lastAppCloseTime != null) {
+        final timeElapsed = DateTime.now().difference(
+          DateTime.fromMillisecondsSinceEpoch(lastAppCloseTime),
+        );
+        if (timeElapsed.inSeconds > 0) {
+          _updateSunAndPlantState(timeElapsed);
+        }
+      }
+
+      // 检查是否需要每日重置电量（使用保存的关闭时间）
+      _checkDailyReset(lastAppCloseTime);
     } catch (e) {
       // 如果加载失败，使用默认设置
     }
+  }
+
+  // 更新太阳和植物状态
+  void _updateSunAndPlantState(Duration timeElapsed) {
+    setState(() {
+      _sunModel = _sunModel.updateWithTimeElapsed(
+        batteryLevel: _model.batteryLevel,
+        timeElapsed: timeElapsed,
+      );
+    });
+
+    // 更新植物健康统计
+    AppSettings.updatePlantHealthStats(_sunModel.plantState);
+  }
+
+  // 检查并执行每日重置
+  void _checkDailyReset(int? lastAppCloseTimeMs) {
+    final now = DateTime.now();
+    DateTime lastUpdateTime;
+
+    if (lastAppCloseTimeMs != null) {
+      // 使用程序关闭时间作为上次更新时间
+      lastUpdateTime = DateTime.fromMillisecondsSinceEpoch(lastAppCloseTimeMs);
+    } else {
+      // 使用当前模型的最后更新时间
+      lastUpdateTime = _sunModel.lastUpdateTime;
+    }
+
+    final resetCount = _sunModel.calculateResetCount(now, lastUpdateTime);
+
+    if (resetCount > 0) {
+      setState(() {
+        _model = _model.copyWith(batteryLevel: 0.0);
+        _sunModel = _sunModel.resetBattery();
+      });
+      _saveSettings();
+    }
+  }
+
+  // 启动定时保存
+  void _startSaveTimer() {
+    _saveTimer = Timer.periodic(const Duration(minutes: 10), (timer) {
+      _saveSettings();
+    });
   }
 
   @override
@@ -110,7 +172,10 @@ class _BatteryPageState extends State<BatteryPage> {
     _stepController.dispose();
     _timeController.dispose();
     _chargingTimer?.cancel();
+    _saveTimer?.cancel();
     SoundManager.dispose();
+    // 保存设置
+    _saveSettings();
     super.dispose();
   }
 
@@ -123,6 +188,7 @@ class _BatteryPageState extends State<BatteryPage> {
     _saveSettings();
   }
 
+
   // 保存设置
   void _saveSettings() async {
     try {
@@ -134,6 +200,7 @@ class _BatteryPageState extends State<BatteryPage> {
         targetTime: _model.targetTime,
         timeUnit: _model.timeUnit,
         baseColor: ColorSettings.baseColor,
+        sunModel: _sunModel,
       );
     } catch (e) {
       // 保存失败处理
@@ -152,9 +219,9 @@ class _BatteryPageState extends State<BatteryPage> {
     AppSettings.recordIncrease(increaseAmount);
 
     // 检查是否充满电并播放音效
-    if (newLevel >= 100.0) {
-      SoundManager.playFullChargeSound();
-    }
+    // if (newLevel >= 100.0) {
+    //   SoundManager.playFullChargeSound();
+    // }
   }
 
   void _decreaseBattery() {
@@ -224,9 +291,9 @@ class _BatteryPageState extends State<BatteryPage> {
     _initialBatteryLevel = 0.0;
 
     // 检查是否充满电并播放音效
-    if (_model.batteryLevel >= 100.0) {
-      SoundManager.playFullChargeSound();
-    }
+    // if (_model.batteryLevel >= 100.0) {
+    //   SoundManager.playFullChargeSound();
+    // }
   }
 
   void _updateTargetTime(String value) {
@@ -254,19 +321,6 @@ class _BatteryPageState extends State<BatteryPage> {
     return TimeUtils.formatTimeRemaining(clampedSeconds.round());
   }
 
-  void _showColorPicker() {
-    showDialog(
-      context: context,
-      builder: (context) => ColorPickerDialog(
-        initialColor: ColorSettings.baseColor,
-        onColorChanged: (color) {
-          ColorSettings.baseColor = color;
-          setState(() {});
-          _saveSettings(); // 保存颜色设置
-        },
-      ),
-    );
-  }
 
   void _showSettingsDialog() {
     showDialog(
@@ -363,7 +417,11 @@ class _BatteryPageState extends State<BatteryPage> {
                                 ),
                                 const SizedBox(height: 12),
                                 Center(
-                                  child: PlantWidget(batteryLevel: _model.batteryLevel),
+                                  child: PlantWidget(
+                                    batteryLevel: _model.batteryLevel,
+                                    sunProgress: _sunModel.sunProgress,
+                                    plantState: _sunModel.plantState,
+                                  ),
                                 ),
                               ],
                             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/utils/app_settings.dart';
 import '../models/color_settings.dart';
+import '../models/sun_model.dart';
 import '../main.dart';
 import 'save_path_dialog.dart';
 
@@ -86,6 +87,7 @@ class SettingsDialog extends StatelessWidget {
                       targetTime: settings['targetTime'],
                       timeUnit: settings['timeUnit'],
                       baseColor: settings['baseColor'],
+                      sunModel: settings['sunModel'] ?? SunModel(),
                     );
 
                     // 显示确认对话框

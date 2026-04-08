@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:file_picker/file_picker.dart';
+import '../models/sun_model.dart';
 
 class AppSettings {
   static const String _batteryLevelKey = 'batteryLevel';
@@ -16,6 +17,11 @@ class AppSettings {
   static const String _increaseCountKey = 'increaseCount';
   static const String _totalChargeTimeKey = 'totalChargeTime';
   static const String _totalChargeAmountKey = 'totalChargeAmount';
+  static const String _sunModelKey = 'sunModel';
+  static const String _lastAppCloseTimeKey = 'lastAppCloseTime';
+  static const String _plantHealthyDaysKey = 'plantHealthyDays';
+  static const String _plantContinuousHealthyDaysKey = 'plantContinuousHealthyDays';
+  static const String _lastPlantStateKey = 'lastPlantState';
 
   /// 获取自定义保存路径
   static Future<String?> getCustomSavePath() async {
@@ -65,6 +71,7 @@ class AppSettings {
     required double targetTime,
     required String timeUnit,
     required Color baseColor,
+    required SunModel sunModel,
   }) async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -75,6 +82,10 @@ class AppSettings {
     await prefs.setDouble(_targetTimeKey, targetTime);
     await prefs.setString(_timeUnitKey, timeUnit);
     await prefs.setInt(_baseColorKey, baseColor.toARGB32());
+    await prefs.setString(_sunModelKey, jsonEncode(sunModel.toMap()));
+
+    // 记录应用关闭时间
+    await prefs.setInt(_lastAppCloseTimeKey, DateTime.now().millisecondsSinceEpoch);
 
     // 将设置同时保存到自定义路径的文件中（作为备份）
     await _saveSettingsToFile();
@@ -100,6 +111,20 @@ class AppSettings {
   static Future<Map<String, dynamic>> loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
 
+    // 加载太阳模型
+    SunModel sunModel;
+    final sunModelJson = prefs.getString(_sunModelKey);
+    if (sunModelJson != null) {
+      try {
+        final sunModelMap = jsonDecode(sunModelJson) as Map<String, dynamic>;
+        sunModel = SunModel.fromMap(sunModelMap);
+      } catch (e) {
+        sunModel = SunModel();
+      }
+    } else {
+      sunModel = SunModel();
+    }
+
     return {
       'batteryLevel': prefs.getDouble(_batteryLevelKey) ?? 0.0,
       'stepValue': prefs.getDouble(_stepValueKey) ?? 1.0,
@@ -111,6 +136,11 @@ class AppSettings {
       'increaseCount': prefs.getInt(_increaseCountKey) ?? 0,
       'totalChargeTime': prefs.getDouble(_totalChargeTimeKey) ?? 0.0,
       'totalChargeAmount': prefs.getDouble(_totalChargeAmountKey) ?? 0.0,
+      'sunModel': sunModel,
+      'lastAppCloseTime': prefs.getInt(_lastAppCloseTimeKey),
+      'plantHealthyDays': prefs.getInt(_plantHealthyDaysKey) ?? 0,
+      'plantContinuousHealthyDays': prefs.getInt(_plantContinuousHealthyDaysKey) ?? 0,
+      'lastPlantState': prefs.getDouble(_lastPlantStateKey) ?? 100.0,
     };
   }
 
@@ -175,6 +205,35 @@ class AppSettings {
     await prefs.setDouble(_totalChargeTimeKey, currentTime + seconds);
   }
 
+  /// 更新植物健康统计
+  static Future<void> updatePlantHealthStats(double plantState) async {
+    final prefs = await SharedPreferences.getInstance();
+    final lastPlantState = prefs.getDouble(_lastPlantStateKey) ?? 100.0;
+    final healthyDays = prefs.getInt(_plantHealthyDaysKey) ?? 0;
+    final continuousHealthyDays = prefs.getInt(_plantContinuousHealthyDaysKey) ?? 0;
+
+    // 检查植物状态是否健康（≥60）
+    final isHealthy = plantState >= 60;
+    final wasHealthy = lastPlantState >= 60;
+
+    // 更新累计健康天数
+    if (isHealthy) {
+      await prefs.setInt(_plantHealthyDaysKey, healthyDays + 1);
+    }
+
+    // 更新连续健康天数
+    if (isHealthy && wasHealthy) {
+      await prefs.setInt(_plantContinuousHealthyDaysKey, continuousHealthyDays + 1);
+    } else if (isHealthy && !wasHealthy) {
+      await prefs.setInt(_plantContinuousHealthyDaysKey, 1);
+    } else {
+      await prefs.setInt(_plantContinuousHealthyDaysKey, 0);
+    }
+
+    // 保存当前植物状态
+    await prefs.setDouble(_lastPlantStateKey, plantState);
+  }
+
   /// 获取统计数据
   static Future<Map<String, dynamic>> getStatistics() async {
     final prefs = await SharedPreferences.getInstance();
@@ -183,6 +242,8 @@ class AppSettings {
       'increaseCount': prefs.getInt(_increaseCountKey) ?? 0,
       'totalChargeTime': prefs.getDouble(_totalChargeTimeKey) ?? 0.0,
       'totalChargeAmount': prefs.getDouble(_totalChargeAmountKey) ?? 0.0,
+      'plantHealthyDays': prefs.getInt(_plantHealthyDaysKey) ?? 0,
+      'plantContinuousHealthyDays': prefs.getInt(_plantContinuousHealthyDaysKey) ?? 0,
     };
   }
 
@@ -192,6 +253,9 @@ class AppSettings {
     await prefs.remove(_increaseCountKey);
     await prefs.remove(_totalChargeTimeKey);
     await prefs.remove(_totalChargeAmountKey);
+    await prefs.remove(_plantHealthyDaysKey);
+    await prefs.remove(_plantContinuousHealthyDaysKey);
+    await prefs.remove(_lastPlantStateKey);
   }
 
   /// 重置所有设置（包括统计数据和基本设置）
@@ -207,10 +271,15 @@ class AppSettings {
     await prefs.remove(_timeUnitKey);
     await prefs.remove(_baseColorKey);
     await prefs.remove(_customSavePathKey);
+    await prefs.remove(_sunModelKey);
+    await prefs.remove(_lastAppCloseTimeKey);
 
     // 重置统计数据
     await prefs.remove(_increaseCountKey);
     await prefs.remove(_totalChargeTimeKey);
     await prefs.remove(_totalChargeAmountKey);
+    await prefs.remove(_plantHealthyDaysKey);
+    await prefs.remove(_plantContinuousHealthyDaysKey);
+    await prefs.remove(_lastPlantStateKey);
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:habit_battery/utils/app_settings.dart';
 import '../models/color_settings.dart';
+import '../models/sun_model.dart';
 import '../main.dart';
 import 'save_path_dialog.dart';
 import 'color_picker_dialog.dart';
@@ -257,6 +258,7 @@ class DataManagementPage extends StatelessWidget {
                               targetTime: settings['targetTime'],
                               timeUnit: settings['timeUnit'],
                               baseColor: settings['baseColor'],
+                              sunModel: settings['sunModel'] ?? SunModel(),
                             );
 
                             Navigator.of(context).pop();
@@ -525,7 +527,6 @@ class StatisticsPage extends StatelessWidget {
                     final stats = snapshot.data!;
                     final increaseCount = stats['increaseCount'] ?? 0;
                     final totalChargeTime = stats['totalChargeTime'] ?? 0.0;
-                    final totalChargeAmount = stats['totalChargeAmount'] ?? 0.0;
 
                     return Column(
                       children: [
@@ -652,9 +653,9 @@ class StatisticsPage extends StatelessWidget {
                           child: Row(
                             children: [
                               Icon(
-                                Icons.battery_charging_full,
+                                Icons.nature,
                                 size: 40,
-                                color: Colors.blue.shade400,
+                                color: Colors.green.shade400,
                               ),
                               const SizedBox(width: 16),
                               Expanded(
@@ -662,7 +663,7 @@ class StatisticsPage extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '总充电量',
+                                      '植物健康天数',
                                       style: GoogleFonts.notoSansSc(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -671,16 +672,71 @@ class StatisticsPage extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '${totalChargeAmount.toStringAsFixed(1)}%',
+                                      '${stats['plantHealthyDays'] ?? 0} 天',
                                       style: GoogleFonts.notoSansSc(
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.blue.shade600,
+                                        color: Colors.green.shade600,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '累计充电的总电量百分比',
+                                      '植物状态≥60%的天数',
+                                      style: GoogleFonts.notoSansSc(
+                                        fontSize: 12,
+                                        color: Colors.black54,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.trending_up,
+                                size: 40,
+                                color: Colors.green.shade400,
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '连续健康天数',
+                                      style: GoogleFonts.notoSansSc(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${stats['plantContinuousHealthyDays'] ?? 0} 天',
+                                      style: GoogleFonts.notoSansSc(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.green.shade600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '植物连续保持健康的最高天数',
                                       style: GoogleFonts.notoSansSc(
                                         fontSize: 12,
                                         color: Colors.black54,
